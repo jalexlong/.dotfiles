@@ -10,7 +10,7 @@ function upall() {
     if command -v apt &> /dev/null; then
 	    echo "[+] Updating apt packages."
 	    sleep 1
-	    sudo apt -y update && sudo apt -y full-upgrade && sudo apt autoremove
+	    (sudo apt -y update && sudo apt -y full-upgrade && sudo apt autoremove) || (echo "APT UPDATE FAILURE! Check your internet connection and try again." && exit 1)
     elif command -v pacman &> /dev/null; then
 	    echo "[+] Updating pacman packages."
 	    sleep 1

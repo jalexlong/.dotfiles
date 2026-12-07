@@ -12,3 +12,12 @@ if [ -d "$HOME/.cargo/bin" ]; then
         *) export PATH="$CARGO_HOME/bin:$PATH" ;;
     esac
 fi
+
+# macOS: Homebrew's rustup is keg-only (not linked into /opt/homebrew/bin).
+# Its bin dir holds rustup plus the cargo/rustc/rustfmt proxies.
+if [ -d /opt/homebrew/opt/rustup/bin ]; then
+    case ":$PATH:" in
+        *":/opt/homebrew/opt/rustup/bin:"*) ;;
+        *) export PATH="/opt/homebrew/opt/rustup/bin:$PATH" ;;
+    esac
+fi

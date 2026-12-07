@@ -17,3 +17,12 @@ common/.ssh/config.d/*
 # would symlink the directory into ~/.local/bin along with the scripts.
 __pycache__/
 *.pyc
+
+# Machine-local runtime state that tools drop into stowed directories: gh's
+# update-check/device state, zoxide's directory history, pipx's symlinks to
+# absolute venv paths, and an empty placeholder script.
+common/.local/state/
+common/.local/share/zoxide/
+common/.local/bin/tldr
+common/.local/share/man/man1/tldr.1
+common/.local/bin/supershell

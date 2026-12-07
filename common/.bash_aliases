@@ -157,7 +157,7 @@ alias \
 	pingme="ping -c64 google.com" \
 	traceme="traceroute google.com" \
 	ip="ip -c" \
-	ipa="ip -br -f inet addr" \
+	ipa="ip -br -4 addr" \
 	ipl="ip -br link"
 
 # power
