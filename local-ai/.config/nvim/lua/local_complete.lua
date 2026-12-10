@@ -216,8 +216,12 @@ function M.setup(opts)
     end,
   })
 
-  -- <Tab> accepts a visible suggestion, otherwise behaves normally.
+  -- <Tab> picks the item in an open completion menu (LSP, see plugin/ide.lua)
+  -- first, then accepts a visible suggestion, otherwise behaves normally.
   vim.keymap.set('i', '<Tab>', function()
+    if vim.fn.pumvisible() == 1 then
+      return '<C-y>'
+    end
     if M.visible() then
       return '<Cmd>lua require("local_complete").accept()<CR>'
     end
