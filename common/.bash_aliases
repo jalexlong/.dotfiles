@@ -59,12 +59,10 @@ else
 	fi
 fi
 
-# vi/vim -> nvim - use .vimrc instead of nvim config
+# vi/vim/nvim
 if command -v nvim &> /dev/null; then
     alias \
-        vi="nvim " \
-        vim="nvim " \
-        svim="sudo nvim "
+        snvim="sudo nvim "
 elif command -v vim &> /dev/null; then
     alias \
         vi="vim " \
