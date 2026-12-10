@@ -61,10 +61,15 @@ The `sway` and `chromebook` profiles were removed. Those desktops are owned by `
 ├── kitty/
 │   └── .config/kitty/kitty.conf
 │
-└── cosmic/
-    └── .config/cosmic/
-        ├── com.system76.CosmicTerm/v1/
-        └── com.system76.CosmicSettings.Shortcuts/v1/
+├── cosmic/
+│   └── .config/cosmic/
+│       ├── com.system76.CosmicTerm/v1/
+│       └── com.system76.CosmicSettings.Shortcuts/v1/
+│
+└── local-ai/                     # in no profile; stowed by hand
+    └── .config/nvim/
+        ├── plugin/local_ai.lua
+        └── lua/local_complete.lua
 ```
 
 ## Design
@@ -166,6 +171,53 @@ cellsize       # reports cell geometry and which fonts seam, in pixels
 ```
 
 Run `cellsize` outside tmux. Inside tmux you measure tmux's grid, not the terminal's, and tmux reports no pixel dimensions.
+
+## The `local-ai` package
+
+Neovim autocomplete and chat backed by a local Ollama server. It only works on
+a machine with the GPU and the models, so it belongs to **no profile** and
+`./install.sh` never applies it. Stow it by hand on that machine:
+
+```bash
+stow -v -S -d "$HOME/.dotfiles" -t "$HOME" local-ai
+```
+
+Nothing in `common` refers to it. Neovim loads `plugin/local_ai.lua` on its
+own, so on a machine without the package there is no plugin, no mapping and no
+request going out.
+
+Stowing it next to `common` makes Stow unfold `~/.config/nvim`: it stops being
+one directory symlink into `common` and becomes a real directory holding
+per-file links from both packages. That is expected. Re-running
+`./install.sh popos` afterwards keeps both sets of links.
+
+What it expects on the machine:
+
+| | |
+|---|---|
+| Ollama on `127.0.0.1:11434` | not reachable from the network |
+| `qwen2.5-coder:3b-base` | fill-in-the-middle model for suggestions |
+| `defiant-fable-8k` | chat model, an 8K-context copy of `defiant-fable` so it shares the GPU with the one above |
+
+Keys and commands, in insert mode unless noted:
+
+```text
+Tab                    accept the grey suggestion (plain Tab when none is shown)
+M-]                    ask for a suggestion now
+M-e                    dismiss it
+:LocalCompleteToggle   turn suggestions on or off
+:LocalChat [model]     chat in a side split
+```
+
+It is a small local plugin rather than minuet-ai.nvim or llama.vim because it
+was written for Neovim 0.9, which those do not support, and it talks to Ollama
+rather than a llama.cpp server. It runs on 0.9 and 0.13.
+
+To remove it from a machine:
+
+```bash
+stow -v -D -d "$HOME/.dotfiles" -t "$HOME" local-ai
+```
 
 ## Default terminal
 
