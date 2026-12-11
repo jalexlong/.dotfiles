@@ -242,3 +242,14 @@ if [ -x /usr/bin/tput ] && tput setaf 1 >/dev/null 2>&1; then
             ;;
     esac
 fi
+
+# ESP-IDF: `get_idf` loads it into the current shell (needs Python 3.10+,
+# so put Homebrew's python3 ahead of /usr/bin first). Only where it's installed.
+if [ -f "$HOME/esp/esp-idf/export.sh" ]; then
+    get_idf() {
+        if [ -x /opt/homebrew/bin/brew ]; then
+            eval "$(/opt/homebrew/bin/brew shellenv bash)"
+        fi
+        . "$HOME/esp/esp-idf/export.sh"
+    }
+fi
