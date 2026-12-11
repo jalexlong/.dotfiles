@@ -1,0 +1,4 @@
+# xmake build output and local config
+build/
+.xmake/
+compile_commands.json
