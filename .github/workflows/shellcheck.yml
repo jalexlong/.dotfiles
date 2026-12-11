@@ -70,7 +70,7 @@ jobs:
 
       # These are sourced, not executed, so shellcheck cannot infer the shell.
       - name: Bash config
-        run: shellcheck -s bash -S style common/.bash_aliases common/.bash_functions
+        run: shellcheck -s bash -S style common/.bash_aliases common/.bash_functions macos/.bashrc macos/.bash_profile
 
       # ~/.profile.d/*.sh is sourced by ~/.profile, which runs under /bin/sh on
       # login -- so these must stay POSIX, not bash.
