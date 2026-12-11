@@ -250,6 +250,7 @@ if [ -f "$HOME/esp/esp-idf/export.sh" ]; then
         if [ -x /opt/homebrew/bin/brew ]; then
             eval "$(/opt/homebrew/bin/brew shellenv bash)"
         fi
+        # shellcheck source=/dev/null
         . "$HOME/esp/esp-idf/export.sh"
     }
 fi
