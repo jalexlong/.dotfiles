@@ -23,6 +23,37 @@ set mouse=a
 set expandtab
 set autoindent
 
+" Neovim already defaults to the first three; these make Vim match.
+" Backspace deletes auto-indent, line breaks, and text from before insert mode.
+set backspace=indent,eol,start
+" Status line (file name, position) always, not only when split.
+set laststatus=2
+" No beeps or screen flashes on errors.
+set belloff=all
+" Keep 5 lines of context above and below the cursor.
+set scrolloff=5
+" Hide the start screen shown when Vim opens without a file.
+set shortmess+=I
+
+" Undo history survives closing the file. Vim and Neovim write incompatible
+" undo files, so each keeps its own folder: Neovim uses its default
+" (~/.local/state/nvim/undo), Vim gets the matching path below.
+set undofile
+if !has('nvim')
+    let s:undodir = expand('~/.local/state/vim/undo')
+    if !isdirectory(s:undodir)
+        call mkdir(s:undodir, 'p', 0700)
+    endif
+    let &undodir = s:undodir . '//'
+    unlet s:undodir
+endif
+
+" In Vim, Q opens Ex mode, which is easy to hit by accident. Neovim uses Q to
+" replay the last macro, which is worth keeping, so turn it off in Vim only.
+if !has('nvim')
+    nnoremap Q <Nop>
+endif
+
 if has('termguicolors') && $COLORTERM ==# 'truecolor'
     set termguicolors
 endif
