@@ -30,7 +30,11 @@ idempotent.
 
 The Brewfile holds terminal tools only. Apps (casks) and build toolchains
 (cmake, ninja, rustup, xmake, clangd, ESP-IDF's tools) stay per-machine
-installs. Add a line to the Brewfile to make a tool part of every Mac.
+installs. The one cask is the terminal font, JetBrains Mono Nerd Font, the
+family kitty and cosmic-term use on Linux; eza's icons need a Nerd Font.
+Installing it does not switch your terminal to it: pick
+**JetBrainsMonoNL Nerd Font Mono** in the terminal's settings once. Add a
+line to the Brewfile to make a tool part of every Mac.
 
 ### tldr and `pipx ensurepath`
 
