@@ -2,7 +2,7 @@
 
 Personal dotfiles managed with GNU Stow.
 
-This repo is organized around small, composable packages instead of one giant machine-specific setup. The goal is to keep a clean base configuration that works across Debian-based systems, then layer optional profiles on top.
+This repo is organized around small, composable packages instead of one giant machine-specific setup. The goal is to keep a clean base configuration that works across Debian-based systems and macOS, then layer optional profiles on top.
 
 ## Scope
 
@@ -12,12 +12,15 @@ Package installation and system-wide config deployment moved to [paperweight-os]
 
 What stays here is per-user configuration that Stow links into `$HOME`.
 
+The one exception is the `macos` profile. A Mac has no paperweight-os, so it installs `stow` and bash 5 through Homebrew. It never installs Homebrew itself. See [MACOS.md](MACOS.md).
+
 ## Current profiles
 
 | Profile | Purpose | Applies |
 |---|---|---|
 | `base` | Minimal shell/editor/tmux setup | `common` |
 | `popos` | Pop!_OS / COSMIC laptop | `common`, `kitty`, `cosmic` |
+| `macos` | Mac: bash 5 as login shell, zsh at parity, Homebrew in both | `common`, `macos` |
 
 The `sway` and `chromebook` profiles were removed. Those desktops are owned by `paperweight-skel` and `paperweight-chromebook` now.
 
@@ -26,6 +29,7 @@ The `sway` and `chromebook` profiles were removed. Those desktops are owned by `
 ```text
 .dotfiles/
 ├── README.md
+├── MACOS.md                      # the macos profile
 ├── LICENSE
 ├── .gitignore
 ├── install.sh
@@ -34,6 +38,7 @@ The `sway` and `chromebook` profiles were removed. Those desktops are owned by `
 ├── scripts/
 │   ├── _stow-lib.sh
 │   ├── apply-base.sh
+│   ├── apply-macos.sh
 │   ├── apply-popos.sh
 │   └── ensure-shell-loaders.sh
 │
@@ -50,10 +55,11 @@ The `sway` and `chromebook` profiles were removed. Those desktops are owned by `
 │   ├── .xmake/templates/           # xmake project templates (C, C++)
 │   ├── .profile.d/
 │   │   ├── astro-env.sh
+│   │   ├── homebrew.sh             # brew shellenv, wherever brew is installed
 │   │   ├── npm-env.sh
 │   │   ├── rust.sh
 │   │   ├── user-env.sh
-│   │   └── wayland.sh
+│   │   └── wayland.sh              # Linux only
 │   ├── .ssh/config
 │   └── .local/bin/
 │       ├── border-test
@@ -70,6 +76,12 @@ The `sway` and `chromebook` profiles were removed. Those desktops are owned by `
 │   └── .config/cosmic/
 │       ├── com.system76.CosmicTerm/v1/
 │       └── com.system76.CosmicSettings.Shortcuts/v1/
+│
+├── macos/                        # shell startup files macOS does not ship
+│   ├── .bash_profile
+│   ├── .bashrc
+│   ├── .zprofile
+│   └── .zshrc
 │
 └── local-ai/                     # in no profile; stowed by hand
     └── .config/nvim/
@@ -122,6 +134,14 @@ If the repo already exists:
 cd "$HOME/.dotfiles"
 git pull --ff-only
 ./install.sh popos
+```
+
+On a Mac, install [Homebrew](https://brew.sh) first, then:
+
+```bash
+git clone https://github.com/jalexlong/.dotfiles "$HOME/.dotfiles"
+cd "$HOME/.dotfiles"
+./install.sh macos    # asks for your password twice: /etc/shells, then chsh
 ```
 
 Applying a profile is idempotent. Re-run it after a pull to pick up newly added packages.
@@ -486,6 +506,8 @@ Nothing runs unless `tlayout` is called, so ordinary sessions are untouched.
 ## Shell startup files
 
 This repo does not replace Debian or Pop!_OS default shell startup files.
+
+macOS ships none, so there the `macos` package owns `~/.bash_profile`, `~/.bashrc`, `~/.zprofile` and `~/.zshrc` outright. `~/.profile` is still patched as below. See [MACOS.md](MACOS.md).
 
 `scripts/ensure-shell-loaders.sh` patches the existing ones idempotently so distro updates to `~/.bashrc` and `~/.profile` keep flowing. It appends the loaders that are missing:
 
