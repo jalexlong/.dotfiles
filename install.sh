@@ -4,9 +4,8 @@
 # SCOPE: this installs SYMLINKS ONLY. It deliberately does not install apt
 # packages -- package installation moved to paperweight-os (see commit 5f66d62,
 # "apt install paperweight-desktop") and is not coming back here. The macos
-# profile is the one exception, and a narrow one: it installs stow and bash 5
-# through Homebrew, since there is no paperweight-os on a Mac. It never
-# installs Homebrew itself.
+# profile is the one exception, since there is no paperweight-os on a Mac: it
+# installs Homebrew if it is missing, then bash 5, stow and iproute2mac.
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "$(realpath "$0")")" && pwd)"

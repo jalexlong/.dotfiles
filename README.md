@@ -12,7 +12,7 @@ Package installation and system-wide config deployment moved to [paperweight-os]
 
 What stays here is per-user configuration that Stow links into `$HOME`.
 
-The one exception is the `macos` profile. A Mac has no paperweight-os, so it installs `stow` and bash 5 through Homebrew. It never installs Homebrew itself. See [MACOS.md](MACOS.md).
+The one exception is the `macos` profile. A Mac has no paperweight-os, so it installs Homebrew if it is missing, then bash 5, `stow` and `iproute2mac` through it. See [MACOS.md](MACOS.md).
 
 ## Current profiles
 
@@ -136,12 +136,12 @@ git pull --ff-only
 ./install.sh popos
 ```
 
-On a Mac, install [Homebrew](https://brew.sh) first, then:
+On a Mac (it installs Homebrew first if it is missing):
 
 ```bash
 git clone https://github.com/jalexlong/.dotfiles "$HOME/.dotfiles"
 cd "$HOME/.dotfiles"
-./install.sh macos    # asks for your password twice: /etc/shells, then chsh
+./install.sh macos    # asks for your password for Homebrew, /etc/shells and chsh
 ```
 
 Applying a profile is idempotent. Re-run it after a pull to pick up newly added packages.

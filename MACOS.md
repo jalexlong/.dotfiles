@@ -8,21 +8,24 @@ The `macos` profile sets up both shells on a Mac:
 ## Install
 
 ```bash
-# 1. Homebrew, if it is not there yet (the installer will not do this for you)
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-# 2. dotfiles
 git clone https://github.com/jalexlong/.dotfiles "$HOME/.dotfiles"
 cd "$HOME/.dotfiles"
 ./install.sh macos
 ```
 
-This installs Homebrew's bash 5 and `stow` if they are missing, adds bash 5 to
-`/etc/shells` (sudo), and makes it your login shell with `chsh`. Pass
-`--login-shell zsh` to make `/bin/zsh` the login shell instead; both shells are
-configured either way. Re-running is idempotent.
+In order, and only what is missing:
 
-Apart from `bash` and `stow`, the installer installs no packages.
+1. **Homebrew**, with its official installer. It asks for your password,
+   waits for RETURN, and installs the Xcode Command Line Tools if needed.
+2. **bash 5**. The installer then restarts itself in bash 5.
+3. **stow** and **iproute2mac**, the macOS `ip` and `ss` (see below).
+
+Then it links the dotfiles, adds bash 5 to `/etc/shells` (sudo), and makes it
+your login shell with `chsh`. Pass `--login-shell zsh` to make `/bin/zsh` the
+login shell instead; both shells are configured either way. Re-running is
+idempotent.
+
+Those four are the only packages it installs.
 
 ## What goes where
 
@@ -57,6 +60,26 @@ redoes the parts that are bash-only:
 
 It also sets `no_nomatch`, because the shared functions expect bash's handling
 of a glob that matches nothing.
+
+## Network aliases
+
+[iproute2mac](https://github.com/brona/iproute2mac) gives macOS an `ip` that
+takes the same flags as Linux iproute2 (`-c`, `-br`, `-4`) and prints the same
+layout, so the aliases are shared:
+
+| Alias | Linux | macOS |
+|---|---|---|
+| `ip` | `ip -c` | same, via iproute2mac |
+| `ipa` | `ip -br -4 addr` | same |
+| `ipl` | `ip -br link` | same |
+| `ipr` | `ip route` | same |
+| `ports` | `ss -tulpn` | `lsof -nP -iTCP -sTCP:LISTEN` |
+| `flushdns` | `sudo resolvectl flush-caches` | `dscacheutil` + `killall -HUP mDNSResponder` |
+| `myip` | public IP from icanhazip.com | same |
+
+Without iproute2mac, `ipa` and `ipl` fall back to functions that read
+`ifconfig` and print the same brief layout, and `ipr` becomes
+`netstat -rn -f inet`.
 
 ## No bash 3.2
 

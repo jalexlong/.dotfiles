@@ -3,6 +3,9 @@
 # ship (~/.bash_profile, ~/.bashrc, ~/.zprofile, ~/.zshrc) and wires Homebrew
 # into both shells through common/.profile.d/homebrew.sh.
 #
+# Installs what it needs, in order: Homebrew (official installer, if missing),
+# then bash 5, stow and iproute2mac (ip/ss for the ipa/ipl/ipr aliases).
+#
 #   bash  Homebrew's bash 5, and the login shell by default. /bin/bash 3.2
 #         is not supported: this script re-execs itself under bash 5, and
 #         ~/.bash_profile hops any /bin/bash login into it.
@@ -18,17 +21,27 @@ fi
 
 # --- Homebrew ---------------------------------------------------------------
 # This part runs before the bash 5 re-exec, so it must stay bash 3.2-safe.
-# Installing brew itself is left to you: it is an interactive, sudo-prompting
-# script from the internet, and it should be run knowingly, not as a side effect.
-BREW=""
-for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
-    if [ -x "$b" ]; then BREW="$b"; break; fi
-done
-if [ -z "$BREW" ]; then
-    echo "error: Homebrew is not installed. Install it, then re-run this:" >&2
-    # shellcheck disable=SC2016  # printed for the user, not expanded here
-    echo '    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"' >&2
-    exit 1
+HOMEBREW_INSTALLER=https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh
+
+find_brew() {
+    BREW=""
+    for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+        if [ -x "$b" ]; then BREW="$b"; return 0; fi
+    done
+    return 1
+}
+
+if ! find_brew; then
+    # Homebrew's own installer, interactive on purpose: it explains what it
+    # will do, asks for your password (sudo) and waits for RETURN. It also
+    # installs the Xcode Command Line Tools if they are missing.
+    echo "installing Homebrew ($HOMEBREW_INSTALLER)"
+    /bin/bash -c "$(curl -fsSL "$HOMEBREW_INSTALLER")"
+    if ! find_brew; then
+        echo "error: the Homebrew installer finished but brew is not in" >&2
+        echo "       /opt/homebrew or /usr/local. Fix that, then re-run this." >&2
+        exit 1
+    fi
 fi
 # this run needs brew's PATH too (stow, bash), before any dotfile is linked
 eval "$("$BREW" shellenv bash)"
@@ -74,10 +87,15 @@ case "$LOGIN_SHELL" in
     *) echo "error: --login-shell takes bash or zsh, not '$LOGIN_SHELL'" >&2; exit 2 ;;
 esac
 
-# stow is the one package this repo needs to do anything at all
-if ! command -v stow >/dev/null 2>&1; then
-    echo "installing stow"
-    brew install stow
+# stow links everything; iproute2mac gives ip (and ss) the same flags and
+# output as Linux iproute2, which the ip/ipa/ipl/ipr aliases rely on. Checked
+# by command rather than `brew list`, which is slow, and installed in one go.
+missing=()
+command -v stow >/dev/null 2>&1 || missing+=(stow)
+[ -x "$HOMEBREW_PREFIX/bin/ip" ] || missing+=(iproute2mac)
+if [ "${#missing[@]}" -gt 0 ]; then
+    echo "installing ${missing[*]}"
+    brew install "${missing[@]}"
 fi
 require_stow
 
