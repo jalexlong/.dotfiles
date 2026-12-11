@@ -43,8 +43,11 @@ The `sway` and `chromebook` profiles were removed. Those desktops are owned by `
 │   ├── .gitconfig
 │   ├── .tmux.conf
 │   ├── .vimrc
-│   ├── .config/nvim/init.vim
+│   ├── .config/nvim/
+│   │   ├── init.vim                # sources ~/.vimrc
+│   │   └── plugin/ide.lua          # language servers, completion, format on save
 │   ├── .config/tmux/layouts/dash.tmux
+│   ├── .xmake/templates/           # xmake project templates (C, C++)
 │   ├── .profile.d/
 │   │   ├── astro-env.sh
 │   │   ├── npm-env.sh
@@ -59,7 +62,9 @@ The `sway` and `chromebook` profiles were removed. Those desktops are owned by `
 │       └── tmux-move-pane
 │
 ├── kitty/
-│   └── .config/kitty/kitty.conf
+│   └── .config/kitty/
+│       ├── kitty.conf
+│       └── cosmic-dark.conf      # colors and blur to match cosmic-term
 │
 ├── cosmic/
 │   └── .config/cosmic/
@@ -95,6 +100,13 @@ stow .
 ```
 
 Use named packages only.
+
+Stow links a whole directory when nothing else is in it yet ("tree folding").
+That is wrong for a directory a program also writes its own data into, because
+the data would land in this repo. `scripts/_stow-lib.sh` creates those as real
+directories before stowing; they are listed in `KEEP_REAL_DIRS` there.
+`~/.xmake` is one (xmake's package cache lives in it, we only ship `templates/`).
+Add a directory to that list when a package ships files into such a folder.
 
 ## Install
 
@@ -186,10 +198,11 @@ Nothing in `common` refers to it. Neovim loads `plugin/local_ai.lua` on its
 own, so on a machine without the package there is no plugin, no mapping and no
 request going out.
 
-Stowing it next to `common` makes Stow unfold `~/.config/nvim`: it stops being
-one directory symlink into `common` and becomes a real directory holding
-per-file links from both packages. That is expected. Re-running
-`./install.sh popos` afterwards keeps both sets of links.
+Stowing it next to `common` makes Stow unfold `~/.config/nvim` and
+`~/.config/nvim/plugin`: they become real directories holding per-file links
+from both packages (`plugin/ide.lua` from `common`, `plugin/local_ai.lua`
+from here). That is expected. Re-running `./install.sh popos` afterwards keeps
+both sets of links.
 
 What it expects on the machine:
 
@@ -202,7 +215,8 @@ What it expects on the machine:
 Keys and commands, in insert mode unless noted:
 
 ```text
-Tab                    accept the grey suggestion (plain Tab when none is shown)
+Tab                    pick the completion-menu item if the menu is open, else
+                       accept the grey suggestion, else a plain Tab
 M-]                    ask for a suggestion now
 M-e                    dismiss it
 :LocalCompleteToggle   turn suggestions on or off
@@ -218,6 +232,133 @@ To remove it from a machine:
 ```bash
 stow -v -D -d "$HOME/.dotfiles" -t "$HOME" local-ai
 ```
+
+## Vim and Neovim
+
+`common/.vimrc` is shared: Neovim's `init.vim` sources it, so everything in it
+works in both editors. Neovim-only features live in `.config/nvim/plugin/`,
+which Vim never reads.
+
+### Ctrl+/ toggles comments (both editors)
+
+Works like VS Code's "Toggle Line Comment", in normal mode (`3 Ctrl+/` for
+three lines), visual mode and insert mode, or as `:'<,'>ToggleComment`.
+
+- Uses VS Code's comment marker for the language, from a table of about 100
+  filetypes in `.vimrc` (`//` for C, C++, Rust, Go, Java, JS/TS; `#` for
+  Python, shell, Ruby, YAML; `--` for Lua and SQL; and so on). Vim's own
+  `'commentstring'` is only the fallback, because Vim 9.1 uses `/* */` for C.
+- Uncomments when every non-blank line is already commented, otherwise
+  comments them all.
+- Puts the marker at the block's indentation plus one space, skips blank
+  lines, keeps the cursor on the same character, undoes in one step.
+- CSS and HTML have no line comments, so each line is wrapped in
+  `/* */` or `<!-- -->`.
+
+Terminals and tmux send Ctrl+/ as Ctrl+_ (the same byte), so `<C-_>` is the
+mapping that does the work; `<C-/>` is mapped too for Neovim in kitty.
+
+To add or change a language, edit the table at the top of that section of
+`.vimrc`.
+
+### Neovim as an IDE: `plugin/ide.lua`
+
+Completion as you type, errors inline, go-to-definition, rename, quick fixes
+and format on save, through language servers. It uses only what Neovim has
+built in (0.11 or newer: `vim.lsp.config`, `vim.lsp.completion`,
+`vim.diagnostic`), so there is **no plugin manager and no plugins** to update.
+That is deliberate, after earlier setups with many plugins became hard to
+follow. LazyVim and Mason were considered and skipped: LazyVim replaces the
+config with its own, and Mason installs a second copy of every tool.
+
+Each language's tools come from that language's own installer, so the
+terminal and Neovim use the same `ruff`, `cargo` and `clangd`. The file skips
+any server that is not installed, so it is safe on a machine without them.
+These are per-machine installs, not done by `install.sh`:
+
+| Language | Server | Install |
+|---|---|---|
+| Python | `ruff` (lint, format, imports) + `basedpyright` (completion, types) | [uv](https://docs.astral.sh/uv/), then `uv tool install ruff basedpyright` |
+| Rust | `rust-analyzer`, clippy on save | `rustup component add rust-analyzer clippy rustfmt` |
+| C / C++ | `clangd` with clang-tidy | `sudo apt install clangd-19 clang-format-19 clang-tidy-19` |
+
+Notes on the choices:
+
+- Python formatting goes through ruff only, so saving gives the same result
+  as `ruff format`. basedpyright runs at `standard` type checking rather than
+  its stricter default, and leaves import sorting to ruff.
+- clangd is found as `clangd`, `clangd-19` or `clangd-18`, since Debian adds
+  the version suffix. It needs `compile_commands.json` in the project root to
+  know include paths and flags; the xmake templates below write it.
+- Formatting support is checked at save time, not when a server attaches,
+  because ruff announces it only after it starts.
+
+Keys (Neovim defaults unless marked `*`):
+
+```text
+completion menu   opens as you type; Tab or Enter picks, C-e closes,
+                  C-n / C-p move, * C-Space opens it by hand
+K                 hover docs                 * gd    go to definition
+grr               references                   gri   go to implementation
+grn               rename                       gra   code actions (quick fixes)
+gO                symbols in this file         C-s   signature help (insert)
+]d / [d           next / previous error      * Space e   show the error in a float
+* :Format         format now                 * :FormatOnSaveToggle
+```
+
+`:checkhealth vim.lsp` shows which servers are running for the current file.
+
+Keeping the tools current:
+
+```bash
+uv self update && uv tool upgrade --all
+rustup update
+```
+
+clangd updates with apt.
+
+## C projects with xmake
+
+[xmake](https://xmake.io) is a build tool for C and C++ that works like cargo
+or uv: one tool to create, build, run and pull in libraries. It also writes
+`compile_commands.json`, which clangd needs.
+
+```bash
+xmake create -l c hello      # -l c++ for C++
+cd hello
+xmake                        # build
+xmake run                    # run
+xmake f -m debug && xmake    # debug build
+```
+
+`common/.xmake/templates/{c,c++}/console` replaces xmake's built-in `console`
+template, because xmake looks in `~/.xmake/templates` before its own. So the
+command above needs no `-t` flag and every new project gets:
+
+- `add_rules("plugin.compile_commands.autoupdate", {outputdir = "."})`, which
+  rewrites `compile_commands.json` on every build, so clangd in Neovim always
+  matches the project's flags
+- `set_warnings("all", "extra")` (`-Wall -Wextra`)
+- a short cheat sheet of commands at the top of `xmake.lua`
+- a `.gitignore` for `build/`, `.xmake/` and `compile_commands.json`
+
+Using a library, for example zlib:
+
+```lua
+add_requires("zlib")          -- top of xmake.lua
+
+target("hello")
+    add_packages("zlib")      -- inside the target
+```
+
+To use xmake's built-in template for one project, temporarily rename
+`~/.dotfiles/common/.xmake/templates/c/console`.
+
+xmake is a per-machine install too. On Pop!_OS 24.04, apt's xmake is 2.8.7
+and the regular 3.x Linux build needs a newer glibc than 24.04 has, so use
+the portable `xmake-bundle-*.cosmocc` build from the
+[releases page](https://github.com/xmake-io/xmake/releases) as
+`~/.local/bin/xmake`.
 
 ## Default terminal
 
@@ -238,8 +379,14 @@ xdg-mime default kitty.desktop application/x-terminal-emulator
 
 The Debian alternative needs root and is intentionally not done by `install.sh`:
 
+kitty here is the upstream binary in `~/.local/kitty.app` (linked into
+`~/.local/bin`), not apt's: apt's 0.32 has no blur on COSMIC, which needs kitty
+0.46 or newer for the `background_blur` in `cosmic-dark.conf`. So the
+alternative has to be registered before it can be set:
+
 ```bash
-sudo update-alternatives --set x-terminal-emulator /usr/bin/kitty
+sudo update-alternatives --install /usr/bin/x-terminal-emulator x-terminal-emulator "$HOME/.local/kitty.app/bin/kitty" 60
+sudo update-alternatives --set x-terminal-emulator "$HOME/.local/kitty.app/bin/kitty"
 ```
 
 Verify all three:
