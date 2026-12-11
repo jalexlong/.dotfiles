@@ -154,14 +154,101 @@ alias \
 alias \
 	pingme="ping -c64 google.com" \
 	traceme="traceroute google.com" \
-	ip="ip -c" \
-	ipa="ip -br -4 addr" \
-	ipl="ip -br link"
+	myip="curl -fsS https://icanhazip.com"
 
-# power
+# ip/ipa/ipl/ipr: iproute2 on Linux, iproute2mac on macOS (`brew install
+# iproute2mac`, which ./install.sh macos does). Same flags, same output.
+if command -v ip &> /dev/null; then
+	alias \
+		ip="ip -c" \
+		ipa="ip -br -4 addr" \
+		ipl="ip -br link" \
+		ipr="ip route"
+else
+	# No ip command (a Mac without iproute2mac): the same names, built from
+	# ifconfig in the same brief layout. unalias first, or a leftover alias
+	# would expand inside the function definitions and break them.
+	unalias ipa ipl ipr 2> /dev/null
+	# State follows iproute2mac: ifconfig's "status: active" is UP, any other
+	# status is DOWN, and no status line at all (lo0, tunnels) is UNKNOWN. The
+	# status line comes last, so each interface is printed once it is complete.
+	ipa() {
+		ifconfig | awk '
+			# prefix length from a netmask, hex (macOS) or dotted (net-tools)
+			function prefix(m,   n, i, d, parts) {
+				n = 0
+				if (m ~ /^0x/) {
+					m = tolower(substr(m, 3))
+					for (i = 1; i <= length(m); i++) {
+						d = index("0123456789abcdef", substr(m, i, 1)) - 1
+						while (d) { n += d % 2; d = int(d / 2) }
+					}
+				} else {
+					split(m, parts, ".")
+					for (i = 1; i <= 4; i++) {
+						d = parts[i] + 0
+						while (d) { n += d % 2; d = int(d / 2) }
+					}
+				}
+				return n
+			}
+			function flush(   i) {
+				for (i = 1; i <= naddr; i++)
+					printf "%-16s %-14s %s\n", name, state, addr[i]
+				naddr = 0
+			}
+			/^[^ \t]/ { flush(); name = $1; sub(/:$/, "", name); state = "UNKNOWN" }
+			$1 == "status:" { state = ($2 == "active") ? "UP" : "DOWN" }
+			$1 == "inet" {
+				mask = ""
+				for (i = 2; i < NF; i++) if ($i == "netmask") mask = $(i + 1)
+				addr[++naddr] = $2 "/" prefix(mask)
+			}
+			END { flush() }'
+	}
+	ipl() {
+		ifconfig | awk '
+			function flush(   line) {
+				if (name == "") return
+				line = sprintf("%-16s %-14s", name, state)
+				if (mac != "") line = line " " mac
+				if (flags != "<>") line = line " " flags
+				sub(/ +$/, "", line)
+				print line
+			}
+			/^[^ \t]/ {
+				flush()
+				name = $1; sub(/:$/, "", name); mac = ""; state = "UNKNOWN"
+				flags = $0; sub(/^[^<]*/, "", flags); sub(/>.*/, ">", flags)
+			}
+			$1 == "ether" { mac = $2 }
+			$1 == "status:" { state = ($2 == "active") ? "UP" : "DOWN" }
+			END { flush() }'
+	}
+	alias ipr="netstat -rn -f inet"
+fi
+
+# listening ports, and flushing the DNS cache. Prefix ports with sudo to see
+# other users' processes.
+case "$OSTYPE" in
+	darwin*)
+		alias \
+			ports="lsof -nP -iTCP -sTCP:LISTEN" \
+			flushdns="sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder"
+		;;
+	*)
+		alias ports="ss -tulpn"
+		if command -v resolvectl &> /dev/null; then
+			alias flushdns="sudo resolvectl flush-caches"
+		fi
+		;;
+esac
+
+# power. `shutdown -h now` rather than `shutdown now`: Linux takes both, but
+# macOS shutdown needs -h, -r or -s and rejects a bare time.
 alias \
 	sr="sudo reboot" \
-	ssn="sudo shutdown now"
+	ssn="sudo shutdown -h now"
 
 # python
 alias py="python3"
