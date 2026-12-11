@@ -5,6 +5,7 @@
 #
 # Installs, in order and only what is missing: Homebrew (official installer),
 # bash 5, the terminal utilities in ./Brewfile, then tldr through pipx.
+# Then sets Terminal.app's default profile to the Brewfile's Nerd Font.
 #
 #   bash  Homebrew's bash 5, and the login shell by default. /bin/bash 3.2
 #         is not supported: this script re-execs itself under bash 5, and
@@ -147,6 +148,50 @@ if pipx list --short 2>/dev/null | grep -q '^tldr '; then
 else
     pipx install tldr
 fi
+
+# --- Terminal.app font -------------------------------------------------------
+# Point Terminal's default profile at the Brewfile's Nerd Font, which eza's
+# icons need. Nothing changes when the font is not installed or the profile
+# already uses it, so a second run keeps your size. If you switch the
+# profile to another font, a re-run switches it back. The size is set to
+# 12 only when the font changes. Talking to Terminal
+# starts it if it is not running, and from another terminal app macOS asks
+# once to allow controlling Terminal. Failing is a warning.
+TERMINAL_FONT="JetBrainsMonoNLNFM-Regular"   # PostScript name
+TERMINAL_FONT_FILE="JetBrainsMonoNLNerdFontMono-Regular.ttf"
+TERMINAL_FONT_SIZE=12
+
+set_terminal_font() {
+    local profile current
+    if [ ! -d /System/Applications/Utilities/Terminal.app ]; then
+        return 0
+    fi
+    if [ ! -f "$HOME/Library/Fonts/$TERMINAL_FONT_FILE" ] &&
+       [ ! -f "/Library/Fonts/$TERMINAL_FONT_FILE" ]; then
+        echo "Terminal font: $TERMINAL_FONT_FILE not installed, skipping"
+        return 0
+    fi
+    if ! profile=$(osascript -e 'tell application "Terminal" to get name of default settings' 2>/dev/null) ||
+       ! current=$(osascript -e "tell application \"Terminal\" to get font name of settings set \"$profile\"" 2>/dev/null); then
+        echo "warning: could not read Terminal's settings; set the font by hand." >&2
+        return 0
+    fi
+    if [ "$current" = "$TERMINAL_FONT" ]; then
+        echo "Terminal font: profile '$profile' already uses $TERMINAL_FONT"
+        return 0
+    fi
+    if osascript -e "tell application \"Terminal\"
+set font name of settings set \"$profile\" to \"$TERMINAL_FONT\"
+set font size of settings set \"$profile\" to $TERMINAL_FONT_SIZE
+end tell" >/dev/null; then
+        echo "Terminal font: profile '$profile' now uses $TERMINAL_FONT $TERMINAL_FONT_SIZE"
+    else
+        echo "warning: could not set Terminal's font; set it by hand." >&2
+    fi
+}
+
+echo
+set_terminal_font
 
 # --- login shell ------------------------------------------------------------
 current_shell() {

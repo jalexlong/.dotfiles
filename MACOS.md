@@ -32,8 +32,11 @@ The Brewfile holds terminal tools only. Apps (casks) and build toolchains
 (cmake, ninja, rustup, xmake, clangd, ESP-IDF's tools) stay per-machine
 installs. The one cask is the terminal font, JetBrains Mono Nerd Font, the
 family kitty and cosmic-term use on Linux; eza's icons need a Nerd Font.
-Installing it does not switch your terminal to it: pick
-**JetBrainsMonoNL Nerd Font Mono** in the terminal's settings once. Add a
+The installer also sets Terminal.app's default profile to
+**JetBrainsMonoNL Nerd Font Mono** at size 12, but only when that profile
+uses a different font, so a second run keeps a size you changed. From
+another terminal app, macOS asks once to let it control Terminal. Other
+terminals (kitty, iTerm2) need the font picked in their own settings. Add a
 line to the Brewfile to make a tool part of every Mac.
 
 ### tldr and `pipx ensurepath`
