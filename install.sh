@@ -5,7 +5,8 @@
 # packages -- package installation moved to paperweight-os (see commit 5f66d62,
 # "apt install paperweight-desktop") and is not coming back here. The macos
 # profile is the one exception, since there is no paperweight-os on a Mac: it
-# installs Homebrew if it is missing, then bash 5, stow and iproute2mac.
+# installs Homebrew if it is missing, then bash 5, the Brewfile's terminal
+# utilities, and tldr through pipx.
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "$(realpath "$0")")" && pwd)"

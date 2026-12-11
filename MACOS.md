@@ -18,14 +18,32 @@ In order, and only what is missing:
 1. **Homebrew**, with its official installer. It asks for your password,
    waits for RETURN, and installs the Xcode Command Line Tools if needed.
 2. **bash 5**. The installer then restarts itself in bash 5.
-3. **stow** and **iproute2mac**, the macOS `ip` and `ss` (see below).
+3. **The [Brewfile](Brewfile)**: your terminal utilities (neovim, tmux, eza,
+   fzf, zoxide, btop, gh and the rest), plus `stow` and `iproute2mac`, the
+   macOS `ip` and `ss` (see below). It runs `brew bundle --no-upgrade`, so it
+   installs only what is missing and upgrades nothing; `upall` upgrades.
 
-Then it links the dotfiles, adds bash 5 to `/etc/shells` (sudo), and makes it
-your login shell with `chsh`. Pass `--login-shell zsh` to make `/bin/zsh` the
+Then it links the dotfiles, installs **tldr** with pipx, adds bash 5 to
+`/etc/shells` (sudo), and makes it your login shell with `chsh`. Pass `--login-shell zsh` to make `/bin/zsh` the
 login shell instead; both shells are configured either way. Re-running is
 idempotent.
 
-Those four are the only packages it installs.
+The Brewfile holds terminal tools only. Apps (casks) and build toolchains
+(cmake, ninja, rustup, xmake, clangd, ESP-IDF's tools) stay per-machine
+installs. Add a line to the Brewfile to make a tool part of every Mac.
+
+### tldr and `pipx ensurepath`
+
+tldr is installed with `pipx install tldr`, after linking. pipx puts its
+command links in `~/.local/bin`, which has to be the repo's linked folder by
+then; if pipx created a real directory there first, stow would refuse to link
+over it.
+
+The installer puts `~/.local/bin` on PATH and then runs `pipx ensurepath`,
+which finds it there and edits nothing. Run without that, ensurepath appends
+an `export PATH=...` line to `~/.bashrc` and `~/.bash_profile`, which are
+files in this repo on a Mac. `~/.profile.d/user-env.sh` adds `~/.local/bin`
+at every login anyway.
 
 ## What goes where
 

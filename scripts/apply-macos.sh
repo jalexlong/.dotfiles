@@ -3,8 +3,8 @@
 # ship (~/.bash_profile, ~/.bashrc, ~/.zprofile, ~/.zshrc) and wires Homebrew
 # into both shells through common/.profile.d/homebrew.sh.
 #
-# Installs what it needs, in order: Homebrew (official installer, if missing),
-# then bash 5, stow and iproute2mac (ip/ss for the ipa/ipl/ipr aliases).
+# Installs, in order and only what is missing: Homebrew (official installer),
+# bash 5, the terminal utilities in ./Brewfile, then tldr through pipx.
 #
 #   bash  Homebrew's bash 5, and the login shell by default. /bin/bash 3.2
 #         is not supported: this script re-execs itself under bash 5, and
@@ -87,15 +87,19 @@ case "$LOGIN_SHELL" in
     *) echo "error: --login-shell takes bash or zsh, not '$LOGIN_SHELL'" >&2; exit 2 ;;
 esac
 
-# stow links everything; iproute2mac gives ip (and ss) the same flags and
-# output as Linux iproute2, which the ip/ipa/ipl/ipr aliases rely on. Checked
-# by command rather than `brew list`, which is slow, and installed in one go.
-missing=()
-command -v stow >/dev/null 2>&1 || missing+=(stow)
-[ -x "$HOMEBREW_PREFIX/bin/ip" ] || missing+=(iproute2mac)
-if [ "${#missing[@]}" -gt 0 ]; then
-    echo "installing ${missing[*]}"
-    brew install "${missing[@]}"
+# --- Brewfile ----------------------------------------------------------------
+# Terminal utilities, stow and iproute2mac among them. --no-upgrade: install
+# what is missing, upgrade nothing (that is upall's job). One formula failing
+# is a warning, not a stop: everything else still gets linked, as long as
+# stow itself made it.
+BREWFILE="$DOTFILES/Brewfile"
+if brew bundle check --no-upgrade --file="$BREWFILE" >/dev/null 2>&1; then
+    echo "Brewfile: everything installed"
+else
+    echo "Brewfile: installing what is missing"
+    if ! brew bundle install --no-upgrade --file="$BREWFILE"; then
+        echo "warning: some Brewfile entries failed; see above. continuing." >&2
+    fi
 fi
 require_stow
 
@@ -125,6 +129,24 @@ done < <(cd "$DOTFILES/macos" && find . -type f)
 
 apply_packages common macos
 "$DOTFILES/scripts/ensure-shell-loaders.sh"
+
+# --- pipx: tldr --------------------------------------------------------------
+# After linking on purpose: pipx puts its command links in ~/.local/bin,
+# which must already be the repo's folded symlink, or pipx would create a
+# real directory there and stow would refuse to link over it.
+#
+# ~/.local/bin goes on PATH first, as ~/.profile.d/user-env.sh does at every
+# login. Then `pipx ensurepath` finds it there and edits nothing. Without it
+# on PATH, ensurepath appends an export line to ~/.bashrc and ~/.bash_profile,
+# which are files in this repo now.
+echo
+export PATH="$HOME/.local/bin:$PATH"
+pipx ensurepath
+if pipx list --short 2>/dev/null | grep -q '^tldr '; then
+    echo "tldr: already installed"
+else
+    pipx install tldr
+fi
 
 # --- login shell ------------------------------------------------------------
 current_shell() {

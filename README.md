@@ -12,7 +12,7 @@ Package installation and system-wide config deployment moved to [paperweight-os]
 
 What stays here is per-user configuration that Stow links into `$HOME`.
 
-The one exception is the `macos` profile. A Mac has no paperweight-os, so it installs Homebrew if it is missing, then bash 5, `stow` and `iproute2mac` through it. See [MACOS.md](MACOS.md).
+The one exception is the `macos` profile. A Mac has no paperweight-os, so it installs Homebrew if it is missing, then bash 5 and the terminal utilities in the [Brewfile](Brewfile), and tldr through pipx. See [MACOS.md](MACOS.md).
 
 ## Current profiles
 
@@ -30,6 +30,7 @@ The `sway` and `chromebook` profiles were removed. Those desktops are owned by `
 .dotfiles/
 ├── README.md
 ├── MACOS.md                      # the macos profile
+├── Brewfile                      # macos: terminal utilities for brew bundle
 ├── LICENSE
 ├── .gitignore
 ├── install.sh

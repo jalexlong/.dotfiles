@@ -26,3 +26,6 @@ common/.local/share/zoxide/
 common/.local/bin/tldr
 common/.local/share/man/man1/tldr.1
 common/.local/bin/supershell
+
+# brew bundle writes this next to the Brewfile on older Homebrew versions.
+Brewfile.lock.json
