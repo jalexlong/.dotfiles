@@ -1,8 +1,12 @@
 # Bash functions
 
-# full update for apt/pacman, flatpak and more.
+# full update for apt/pacman, Homebrew, flatpak and more.
 function upall() {
-    sudo -v
+    # only apt and pacman need root. Homebrew refuses to run under sudo, so on
+    # a Mac there is nothing to ask a password for.
+    if command -v apt &> /dev/null || command -v pacman &> /dev/null; then
+        sudo -v
+    fi
     echo "[+] Starting full system upgrade."
     sleep 1
 
@@ -15,6 +19,16 @@ function upall() {
 	    echo "[+] Updating pacman packages."
 	    sleep 1
 	    sudo pacman -Syu
+    fi
+
+    # update Homebrew (macOS, or Linuxbrew alongside apt/pacman). As the user,
+    # never sudo. `upgrade` covers casks too, except ones that update themselves.
+    if command -v brew &> /dev/null; then
+        echo "[+] Updating Homebrew packages."
+        sleep 1
+        if ! { brew update && brew upgrade && brew cleanup; }; then
+            echo "[#] WARN: Homebrew update failed. Check the output above."
+        fi
     fi
 
     # update flatpak (if installed)
