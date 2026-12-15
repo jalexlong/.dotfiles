@@ -33,6 +33,7 @@ brew "powerline-go"
 
 # editor
 brew "neovim"
+brew "shellcheck"        # lints this repo, as .github/workflows/shellcheck.yml does
 
 # git, network, keys
 brew "gh"
