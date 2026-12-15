@@ -16,11 +16,15 @@ env:
   # cannot change what this workflow enforces. Bumping is a deliberate commit:
   # change both values together and re-run the checks locally first.
   #
-  # Note apt on Ubuntu 24.04 ships 0.9.0, so a local `apt install shellcheck`
-  # will be a version behind CI. Both were verified against this repo and both
-  # pass; if you want an exact local match, use the same tarball.
-  SHELLCHECK_VERSION: v0.10.0
-  SHELLCHECK_SHA256: 6c881ab0698e4e6ea235245f22832860544f17ba386442fe7e9d629f8cbedf87
+  # The SHA256 is the digest GitHub records for the release asset:
+  #   gh api repos/koalaman/shellcheck/releases/tags/<version> \
+  #     --jq '.assets[] | select(.name|test("linux.x86_64.tar.xz$")) | .digest'
+  #
+  # Kept in step with the Brewfile's shellcheck on macOS, so a local run flags
+  # what CI flags (0.12 added SC2337, which 0.10 missed). apt on Ubuntu 24.04
+  # ships 0.9.0, behind both; use the same tarball for an exact local match.
+  SHELLCHECK_VERSION: v0.12.0
+  SHELLCHECK_SHA256: 28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754
 
 jobs:
   shellcheck:
