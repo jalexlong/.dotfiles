@@ -115,11 +115,11 @@ stow .
 Use named packages only.
 
 Stow links a whole directory when nothing else is in it yet ("tree folding").
-That is wrong for a directory a program also writes its own data into, because
-the data would land in this repo. `scripts/_stow-lib.sh` creates those as real
-directories before stowing; they are listed in `KEEP_REAL_DIRS` there.
-`~/.xmake` is one (xmake's package cache lives in it, we only ship `templates/`).
-Add a directory to that list when a package ships files into such a folder.
+That is wrong for any directory a program also writes its own data into
+(`~/.config`, `~/.local`, `~/.ssh`, `~/.xmake`), because the data would land
+in this repo. `scripts/_stow-lib.sh` stows with `--no-folding`, so directories
+are always real and only the files tracked here are linked inside them. If you
+run stow by hand, pass `--no-folding` too.
 
 ## Install
 

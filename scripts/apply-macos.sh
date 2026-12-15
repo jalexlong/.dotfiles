@@ -132,9 +132,9 @@ apply_packages common macos
 "$DOTFILES/scripts/ensure-shell-loaders.sh"
 
 # --- pipx: tldr --------------------------------------------------------------
-# After linking on purpose: pipx puts its command links in ~/.local/bin,
-# which must already be the repo's folded symlink, or pipx would create a
-# real directory there and stow would refuse to link over it.
+# After linking on purpose: pipx puts its command links in ~/.local/bin, a
+# real directory (stow runs with --no-folding) that already holds this repo's
+# script links. Its links stay on this machine, out of the repo.
 #
 # ~/.local/bin goes on PATH first, as ~/.profile.d/user-env.sh does at every
 # login. Then `pipx ensurepath` finds it there and edits nothing. Without it

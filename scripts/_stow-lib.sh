@@ -15,23 +15,23 @@ require_stow() {
 # first few half-applied. -R (restow) keeps re-runs idempotent and cleans up
 # links whose source file was renamed or deleted upstream.
 #
-# Stow links a whole directory when nothing else is in it yet ("folding").
-# Directories in KEEP_REAL_DIRS also hold the program's own data (caches,
-# downloads), so they are created first and only our files get linked inside.
-KEEP_REAL_DIRS=(
-    "$HOME/.xmake"    # xmake's package cache; we only ship templates/
-)
+# --no-folding: by default stow links a whole directory when nothing else is
+# in it yet ("folding"), e.g. ~/.local -> repo/common/.local. Every program
+# that later writes there (nvim and zoxide state, pipx links, ssh keys and
+# known_hosts, the ssh-agent socket) then writes INTO this repo, and each one
+# needed its own .gitignore line. With it, directories are real and only the
+# files tracked here are linked inside them.
+STOW_OPTS=(-d "$DOTFILES" -t "$HOME" --no-folding)
 
 apply_packages() {
     local pkg failed=0 err
-    mkdir -p "${KEEP_REAL_DIRS[@]}"
     for pkg in "$@"; do
         if [ ! -d "$DOTFILES/$pkg" ]; then
             echo "error: no such stow package: $pkg" >&2
             failed=1
             continue
         fi
-        if ! err=$(stow -n -d "$DOTFILES" -t "$HOME" -R "$pkg" 2>&1); then
+        if ! err=$(stow -n "${STOW_OPTS[@]}" -R "$pkg" 2>&1); then
             echo "conflict in package '$pkg':" >&2
             printf '%s\n' "$err" | sed 's/^/    /' >&2
             failed=1
@@ -48,6 +48,6 @@ apply_packages() {
 
     for pkg in "$@"; do
         echo "applying $pkg"
-        stow -d "$DOTFILES" -t "$HOME" -R "$pkg"
+        stow "${STOW_OPTS[@]}" -R "$pkg"
     done
 }
