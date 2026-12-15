@@ -162,6 +162,14 @@ alias \
 
 # ip/ipa/ipl/ipr: iproute2 on Linux, iproute2mac on macOS (`brew install
 # iproute2mac`, which ./install.sh macos does). Same flags, same output.
+#
+# unalias BEFORE the if, not inside it. Bash reads the whole if/else/fi before
+# running any of it, and expands aliases while reading. On a re-source
+# (`reload`), ipa is still an alias from the first load, so `ipa() {` in the
+# else branch was read as `ip -br -4 addr() {`, a syntax error, before an
+# unalias inside the block could run. A fresh shell never showed it. ip is
+# unaliased too, or `command -v ip` would find the old alias, not the command.
+unalias ip ipa ipl ipr 2> /dev/null
 if command -v ip &> /dev/null; then
 	alias \
 		ip="ip -c" \
@@ -170,9 +178,7 @@ if command -v ip &> /dev/null; then
 		ipr="ip route"
 else
 	# No ip command (a Mac without iproute2mac): the same names, built from
-	# ifconfig in the same brief layout. unalias first, or a leftover alias
-	# would expand inside the function definitions and break them.
-	unalias ipa ipl ipr 2> /dev/null
+	# ifconfig in the same brief layout.
 	# State follows iproute2mac: ifconfig's "status: active" is UP, any other
 	# status is DOWN, and no status line at all (lo0, tunnels) is UNKNOWN. The
 	# status line comes last, so each interface is printed once it is complete.
