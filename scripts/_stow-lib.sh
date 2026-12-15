@@ -21,7 +21,24 @@ require_stow() {
 # known_hosts, the ssh-agent socket) then writes INTO this repo, and each one
 # needed its own .gitignore line. With it, directories are real and only the
 # files tracked here are linked inside them.
-STOW_OPTS=(-d "$DOTFILES" -t "$HOME" --no-folding)
+#
+# FOLDING_PACKAGES are the exception and still fold, on purpose. cosmic-config
+# saves a key by writing a temp file and renaming it over the old one, which
+# turns a per-file link into a plain file and detaches that key from the repo.
+# A folded app directory keeps the rename inside the repo. See "The `cosmic`
+# package" in README.md.
+FOLDING_PACKAGES=(cosmic)
+
+# stow_opts <pkg>: sets STOW_OPTS to the options for that package.
+stow_opts() {
+    local fold
+    STOW_OPTS=(-d "$DOTFILES" -t "$HOME" --no-folding)
+    for fold in "${FOLDING_PACKAGES[@]}"; do
+        if [ "$1" = "$fold" ]; then
+            STOW_OPTS=(-d "$DOTFILES" -t "$HOME")
+        fi
+    done
+}
 
 apply_packages() {
     local pkg failed=0 err
@@ -31,6 +48,7 @@ apply_packages() {
             failed=1
             continue
         fi
+        stow_opts "$pkg"
         if ! err=$(stow -n "${STOW_OPTS[@]}" -R "$pkg" 2>&1); then
             echo "conflict in package '$pkg':" >&2
             printf '%s\n' "$err" | sed 's/^/    /' >&2
@@ -48,6 +66,7 @@ apply_packages() {
 
     for pkg in "$@"; do
         echo "applying $pkg"
+        stow_opts "$pkg"
         stow "${STOW_OPTS[@]}" -R "$pkg"
     done
 }

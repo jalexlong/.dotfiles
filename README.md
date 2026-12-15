@@ -121,6 +121,10 @@ in this repo. `scripts/_stow-lib.sh` stows with `--no-folding`, so directories
 are always real and only the files tracked here are linked inside them. If you
 run stow by hand, pass `--no-folding` too.
 
+The one exception is `cosmic`, which must fold (see "The `cosmic` package"
+below). It is listed in `FOLDING_PACKAGES` in `_stow-lib.sh` and is stowed
+without `--no-folding`.
+
 ## Install
 
 ```bash
@@ -625,6 +629,61 @@ mv ~/.tmux.conf ~/.tmux.conf.backup
 ```
 
 Then re-run the apply script.
+
+### Unfolding a machine stowed before `--no-folding`
+
+A machine first stowed before commit `0bd0efa` has folded links like
+`~/.local -> .dotfiles/common/.local`, and its programs' data is sitting inside
+the repo. Restowing fails with `source is an absolute symlink` (pipx's links)
+or other conflicts. Fix it once per machine. `cosmic` is left alone: its app
+directories are meant to stay folded.
+
+```bash
+cd ~/.dotfiles && git pull --ff-only
+PKGS="common kitty"    # the packages this machine stows, minus cosmic
+                       # (on the Mac: PKGS="common macos")
+
+# 1. Look first: local data inside the repo, and the folded links.
+git status --porcelain --ignored -- $PKGS
+find ~ -maxdepth 4 -type l -lname '*.dotfiles/*' -not -path "$HOME/.config/cosmic/*" \
+    -exec test -d {} \; -print
+
+# 2. Move that data out to a holding folder. Sockets (the ssh-agent's) are
+#    invisible to git, so their folders are added by hand.
+HOLD=~/.dotfiles-unfold-$(date +%Y%m%d-%H%M%S); mkdir -m 700 "$HOLD"
+{ git status --porcelain --ignored --untracked-files=normal -- $PKGS \
+    | grep -E '^(\?\?|!!) ' | cut -c4- | sed 's|/$||'
+  find $PKGS -type d -empty
+  find $PKGS -type s -exec dirname {} \;
+} | sort -u > "$HOLD/.moved-list"
+cat "$HOLD/.moved-list"    # check it before moving
+while IFS= read -r p; do
+  [ -e "$p" ] || [ -L "$p" ] || continue
+  mkdir -p "$HOLD/$(dirname "$p")" && mv "$p" "$HOLD/$p"
+done < "$HOLD/.moved-list"
+
+# 3. Remove the folded links (rm on a link leaves the repo alone), then
+#    apply as usual.
+find ~ -maxdepth 4 -type l -lname '*.dotfiles/*' -not -path "$HOME/.config/cosmic/*" \
+    -exec test -d {} \; -print -exec rm {} \;
+./install.sh popos
+
+# 4. Move the data back into the now-real folders.
+while IFS= read -r p; do
+  src="$HOLD/$p"; [ -e "$src" ] || [ -L "$src" ] || continue
+  dst="$HOME/${p#*/}"    # strip the package name
+  if [ -e "$dst" ] || [ -L "$dst" ]; then echo "SKIP exists: $dst"; continue; fi
+  mkdir -p "$(dirname "$dst")" && mv "$src" "$dst"
+done < "$HOLD/.moved-list"
+chmod 700 ~/.ssh
+
+# 5. Check, then clean up. This only removes empty folders: if anything was
+#    skipped above, rmdir refuses and the file stays in $HOLD for you to place.
+git status --porcelain --ignored -- $PKGS    # should list nothing
+rm "$HOLD/.moved-list"
+find "$HOLD" -depth -type d -empty -delete
+[ -d "$HOLD" ] && echo "left behind in $HOLD:" && find "$HOLD" -mindepth 1
+```
 
 ### A COSMIC setting stopped tracking in git
 
