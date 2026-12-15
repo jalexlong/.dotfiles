@@ -36,7 +36,11 @@ alias cv="command -v"
 # fails outright with "invalid tab size". Defining them once outside the
 # conditional silently broke them on any machine without eza installed.
 if command -v eza &> /dev/null; then
-	alias ls="eza --color=auto --group-directories-first --icons "
+	# --icons=auto, never a bare --icons: in eza 0.23 the value is optional,
+	# so `ls /var/root` parsed /var/root as the --icons value and failed with
+	# "invalid value '/var/root' for '--icons'". Only a following word that
+	# starts with - (ll, la) slipped through.
+	alias ls="eza --color=auto --group-directories-first --icons=auto "
 	alias \
 		lt="eza -aHT --level=3" \
 		lst="eza -aHT --level=3" \
