@@ -250,6 +250,23 @@ alias \
 	sr="sudo reboot" \
 	ssn="sudo shutdown -h now"
 
+# sudo !! that works from here. `alias x='sudo !!'` can't: history expansion
+# runs on the typed line BEFORE aliases expand, so the alias hands sudo a
+# literal `!!`. Instead read the previous command out of history with fc
+# ("fix command"), and eval it so its quoting and pipes survive intact.
+please() {
+	local cmd
+	cmd=$(fc -ln -1 -1)                     # previous history entry
+	cmd="${cmd#"${cmd%%[![:space:]]*}"}"    # strip fc's leading whitespace
+	echo "sudo $cmd" >&2                    # show what's about to run
+	eval "sudo $cmd"
+}
+alias pls="please"
+
+# trailing space: bash also expands an alias in the word after sudo, so
+# `sudo ll` (and `please` after an alias) work.
+alias sudo="sudo "
+
 # python
 alias py="python3"
 
