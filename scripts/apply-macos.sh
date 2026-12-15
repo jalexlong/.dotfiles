@@ -143,7 +143,10 @@ apply_packages common macos
 echo
 export PATH="$HOME/.local/bin:$PATH"
 pipx ensurepath
-if pipx list --short 2>/dev/null | grep -q '^tldr '; then
+# Process substitution, not a pipe: grep -q exits on the first match, pipx can
+# then die of SIGPIPE, and under pipefail that failure would flip the test to
+# "not installed" (shellcheck SC2337).
+if grep -q '^tldr ' < <(pipx list --short 2>/dev/null); then
     echo "tldr: already installed"
 else
     pipx install tldr
