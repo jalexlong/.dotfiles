@@ -216,7 +216,9 @@ a machine with the GPU and the models, so it belongs to **no profile** and
 `./install.sh` never applies it. Stow it by hand on that machine:
 
 ```bash
-stow -v -S -d "$HOME/.dotfiles" -t "$HOME" local-ai
+# --no-folding, like ./install.sh: otherwise ~/.config/nvim/lua becomes a
+# directory link and nvim state written there lands in this repo
+stow -v -S --no-folding -d "$HOME/.dotfiles" -t "$HOME" local-ai
 ```
 
 Nothing in `common` refers to it. Neovim loads `plugin/local_ai.lua` on its
