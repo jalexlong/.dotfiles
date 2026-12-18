@@ -87,6 +87,22 @@ with percentage sizes, `send-keys '<cmd>' Enter`, `select-pane`. Adding a
 Nothing runs unless `tlayout` is called, so ordinary sessions are untouched.
 
 
+## Copy and paste
+
+```text
+prefix [          enter copy mode (vi keys)
+v / C-v           start a selection / toggle a rectangle
+y                 copy and leave copy mode
+mouse drag        copy, keep the selection, stay in copy mode
+prefix C-c        copy the latest tmux buffer to the system clipboard
+prefix C-v        paste the system clipboard
+```
+
+Every copy also reaches the system clipboard on its own: `set-clipboard on`
+sends it to the outer terminal over OSC 52, which works over SSH too. `prefix
+C-c` / `C-v` use whichever clipboard tool the machine has: `wl-clipboard`
+(Wayland), `pbcopy`/`pbpaste` (macOS) or `xclip` (X11).
+
 ## Troubleshooting
 
 Pane borders look like stacked `|` marks: see [COSMIC and kitty](desktop.md#troubleshooting).
