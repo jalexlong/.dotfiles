@@ -3,11 +3,25 @@
 [user]
 	email = jalexlong@proton.me
 	name = J. Alex Long
+[pull]
+	# never make a merge commit or prompt on a divergent pull; same rule as pullall
+	ff = only
+[fetch]
+	# drop local copies of branches deleted on the remote
+	prune = true
+[push]
+	# the first push of a new branch sets its upstream; no --set-upstream needed
+	autoSetupRemote = true
+[merge]
+	# conflict markers also show the original text (the merge base)
+	conflictStyle = zdiff3
 [credential]
 	helper = cache --timeout=3600
+# gh by name, not by path: `gh auth setup-git` writes an absolute path, and
+# Homebrew's /opt/homebrew/bin/gh does not exist on Linux (gh is /usr/bin/gh).
 [credential "https://github.com"]
-	helper = 
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper =
+	helper = !gh auth git-credential
 [credential "https://gist.github.com"]
-	helper = 
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper =
+	helper = !gh auth git-credential
