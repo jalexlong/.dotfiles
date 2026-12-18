@@ -62,7 +62,7 @@ cacheclean     empty ~/.cache, after showing its size and asking
 - [tmux](docs/tmux.md): moving panes, sessions, layouts
 - [COSMIC and kitty](docs/desktop.md): the `cosmic` package, fonts, default terminal
 - [macOS](docs/macos.md)
-- [Testing](docs/testing.md): shellcheck and CI
+- [Testing](docs/testing.md): shellcheck, CI and the fresh-install container test
 - [History](docs/history.md): how things used to be, and why they changed
 
 ## Rules
