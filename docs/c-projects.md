@@ -35,8 +35,8 @@ target("hello")
 To use xmake's built-in template for one project, temporarily rename
 `~/.dotfiles/common/.xmake/templates/c/console`.
 
-xmake is a per-machine install too. On Pop!_OS 24.04, apt's xmake is 2.8.7
-and the regular 3.x Linux build needs a newer glibc than 24.04 has, so use
-the portable `xmake-bundle-*.cosmocc` build from the
+`./install.sh popos` installs xmake ([Packages](packages.md)). On Pop!_OS
+24.04, apt's xmake is 2.8.7 and the regular 3.x Linux build needs a newer glibc
+than 24.04 has, so it uses the portable `xmake-bundle-*.cosmocc` build from the
 [releases page](https://github.com/xmake-io/xmake/releases) as
 `~/.local/bin/xmake`.

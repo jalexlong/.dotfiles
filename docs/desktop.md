@@ -79,7 +79,7 @@ xdg-mime default kitty.desktop application/x-terminal-emulator
 The Debian alternative needs root and is intentionally not done by `install.sh`:
 
 kitty here is the upstream binary in `~/.local/kitty.app` (linked into
-`~/.local/bin`), not apt's: apt's 0.32 has no blur on COSMIC, which needs kitty
+`~/.local/bin`, installed by `./install.sh popos`, see [Packages](packages.md)), not apt's: apt's 0.32 has no blur on COSMIC, which needs kitty
 0.46 or newer for the `background_blur` in `cosmic-dark.conf`. So the
 alternative has to be registered before it can be set:
 

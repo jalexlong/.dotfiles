@@ -39,13 +39,14 @@ config with its own, and Mason installs a second copy of every tool.
 Each language's tools come from that language's own installer, so the
 terminal and Neovim use the same `ruff`, `cargo` and `clangd`. The file skips
 any server that is not installed, so it is safe on a machine without them.
-These are per-machine installs, not done by `install.sh`:
+`./install.sh popos` installs the Python and C/C++ ones ([Packages](packages.md));
+the Rust toolchain stays a per-machine install:
 
 | Language | Server | Install |
 |---|---|---|
-| Python | `ruff` (lint, format, imports) + `basedpyright` (completion, types) | [uv](https://docs.astral.sh/uv/), then `uv tool install ruff basedpyright` |
+| Python | `ruff` (lint, format, imports) + `basedpyright` (completion, types) | `./install.sh popos` (uv tools) |
 | Rust | `rust-analyzer`, clippy on save | `rustup component add rust-analyzer clippy rustfmt` |
-| C / C++ | `clangd` with clang-tidy | `sudo apt install clangd-19 clang-format-19 clang-tidy-19` |
+| C / C++ | `clangd` with clang-tidy | `./install.sh popos` (apt: `clangd-19`, `clang-format-19`, `clang-tidy-19`) |
 
 Notes on the choices:
 

@@ -1,0 +1,12 @@
+# apt packages the popos profile adds on top of apt-base.txt (desktop machines).
+# Same format as apt-base.txt.
+
+wl-clipboard    # tmux prefix C-c / C-v on Wayland
+xclip           # the same for X11 apps
+ffmpeg          # yt-dlp merges and embeds with it (the ytdlv alias)
+fontconfig      # fc-cache, for the Nerd Font
+
+# Neovim's C and C++ support (docs/editors.md). ide.lua finds clangd-19.
+clangd-19
+clang-format-19
+clang-tidy-19

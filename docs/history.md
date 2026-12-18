@@ -10,8 +10,15 @@ The `sway` and `chromebook` profiles were removed. Those desktops are owned by
 
 The repo also used to install apt packages through `scripts/packages-*.sh`.
 That moved to [paperweight-os](https://github.com/jalexlong/paperweight-os)
-(`apt install paperweight-desktop`). The scripts are gone and are not coming
-back: do not re-add apt logic to `install.sh`.
+(`apt install paperweight-desktop`), and for a while the rule was "symlinks
+only, no apt logic here".
+
+That only held on paperweight machines: on Pop!_OS and `base` machines nothing
+installed the tools the config uses. On 2026-12-17 package installation came
+back per profile, scoped to those tools (`packages/`, see
+[Packages](packages.md)). paperweight-os is a separate project: a Debian Sway
+desktop for the Chromebook, which also installs packages and default config
+(`paperweight-skel`) on the machines it targets.
 
 ## Stow folded directories until `0bd0efa`
 

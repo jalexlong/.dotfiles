@@ -1,0 +1,41 @@
+# apt packages for every Linux profile (base and popos).
+#
+# One package per line; # starts a comment. Only missing packages are
+# installed, and apt asks before it installs anything. Upgrades are apt's job
+# (upall). A package this distro does not have is skipped with a warning, so
+# the list can name packages that only Ubuntu or only Debian carries.
+
+# the installer itself
+ca-certificates
+curl
+jq
+xz-utils
+
+# shell, git, editors
+bash-completion
+gh
+git
+gnupg
+stow
+tmux
+vim
+wget
+
+# tools the aliases and functions use
+btop
+eza
+fd-find
+fzf
+iproute2
+p7zip-full
+ripgrep
+traceroute
+tree
+unrar
+unzip
+zoxide
+
+# the fun ones (:q, matrix, clock)
+cmatrix
+cowsay
+tty-clock

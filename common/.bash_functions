@@ -65,6 +65,15 @@ function upall() {
         flatpak -y update || { _msg_err "flatpak update failed"; failed=1; }
     fi
 
+    # tools installed from upstream releases by ./install.sh (Linux; on a Mac,
+    # Homebrew above covers them). Only the ones that installer put in place.
+    local pk="$HOME/.dotfiles/scripts/install-packages.sh"
+    if [[ $OSTYPE == linux* && -x $pk ]]; then
+        _msg_info "Updating tools installed from upstream releases."
+        sleep 1
+        "$pk" --upgrade || { _msg_err "upstream tool update failed"; failed=1; }
+    fi
+
     # update tldr/tealdeer (a cache refresh: a warning, not a failure)
     if command -v tldr &> /dev/null; then
         _msg_info "Updating tldr/tealdeer caches."

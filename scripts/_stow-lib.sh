@@ -3,11 +3,19 @@
 
 DOTFILES="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/.." && pwd)"
 
+# On a fresh Linux machine stow is not there yet, and linking comes before the
+# package step, so offer to install it through apt right away (apt asks first).
 require_stow() {
-    if ! command -v stow >/dev/null 2>&1; then
-        echo "error: GNU Stow is not installed (apt install stow)" >&2
-        exit 1
+    if command -v stow >/dev/null 2>&1; then
+        return 0
     fi
+    if command -v apt-get >/dev/null 2>&1; then
+        echo "GNU Stow is not installed; installing it with apt first"
+        if [ "$(id -u)" -eq 0 ]; then apt-get install stow; else sudo apt-get install stow; fi
+        command -v stow >/dev/null 2>&1 && return 0
+    fi
+    echo "error: GNU Stow is not installed (apt install stow)" >&2
+    exit 1
 }
 
 # apply_packages <pkg>...

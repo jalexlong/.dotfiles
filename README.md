@@ -24,8 +24,12 @@ To update a machine:
 cd ~/.dotfiles && git pull --ff-only && ./install.sh popos
 ```
 
-Re-running a profile is safe. It checks every package for conflicts before it
-changes anything. On a Mac, read [docs/macos.md](docs/macos.md) first.
+Each profile also installs the tools the config uses: apt packages, plus a few
+tools from upstream releases where apt's version is too old
+([docs/packages.md](docs/packages.md)). `--no-packages` only links.
+
+Re-running a profile is safe: it links only what changed and installs only what
+is missing. On a Mac, read [docs/macos.md](docs/macos.md) first.
 
 ## What's inside
 
@@ -51,6 +55,7 @@ cacheclean     empty ~/.cache, after showing its size and asking
 ## Docs
 
 - [How the repo works](docs/stow.md): packages, folding, applying by hand, fixing conflicts
+- [Packages](docs/packages.md): what `./install.sh` installs, from where, and how downloads are checked
 - [Shell startup](docs/shell.md): how `~/.bashrc` and `~/.profile` load this repo, `PATH`, the prompt
 - [Vim and Neovim](docs/editors.md): comment toggle, the LSP setup, `local-ai`
 - [C projects with xmake](docs/c-projects.md)
@@ -62,10 +67,9 @@ cacheclean     empty ~/.cache, after showing its size and asking
 
 ## Rules
 
-- **Symlinks only.** Packages are installed by
-  [paperweight-os](https://github.com/jalexlong/paperweight-os)
-  (`apt install paperweight-desktop`), so no apt logic goes here. The `macos`
-  profile is the one exception, because a Mac has no paperweight-os.
+- **Install only what the config uses.** Each tool in `packages/` is there
+  because an alias, function or config file needs it. Desktop and system setup
+  belongs elsewhere.
 - **Named packages only, never `stow .`.** Stow with `--no-folding`, as
   `./install.sh` does ([why](docs/stow.md#design)).
 - **Keep `common` boring.** Machine-specific tweaks get their own package.

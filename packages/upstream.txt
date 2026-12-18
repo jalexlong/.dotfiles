@@ -1,0 +1,17 @@
+# Tools installed from upstream releases, because apt's version is missing or
+# too old. ./install.sh installs the ones a profile lists when they are missing
+# or older than "min"; upall updates the ones this installer put in place.
+# See docs/packages.md.
+#
+# tool          profiles      min       source
+neovim          base,popos    0.11      github:neovim/neovim
+tealdeer        base,popos    -         github:tealdeer-rs/tealdeer
+fastfetch       base,popos    -         github:fastfetch-cli/fastfetch
+uv              popos         -         github:astral-sh/uv
+ruff            popos         -         uv-tool
+basedpyright    popos         -         uv-tool
+yt-dlp          popos         -         uv-tool
+shellcheck      popos         ci-pin    github:koalaman/shellcheck
+xmake           popos         3.0       github:xmake-io/xmake
+kitty           popos         0.46      github:kovidgoyal/kitty
+nerd-font       popos         -         github:ryanoasis/nerd-fonts

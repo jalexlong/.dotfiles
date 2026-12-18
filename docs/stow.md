@@ -10,7 +10,9 @@ Each top-level directory is a Stow package. Its contents mirror `$HOME`.
 .dotfiles/
 ├── install.sh                    # ./install.sh base | popos | macos
 ├── Brewfile                      # macos: terminal utilities for brew bundle
-├── scripts/                      # apply-*.sh per profile, _stow-lib.sh, ensure-shell-loaders.sh
+├── scripts/                      # apply-*.sh per profile, install-packages.sh, _stow-lib.sh,
+│                                 #   ensure-shell-loaders.sh
+├── packages/                     # apt and upstream tool lists (docs/packages.md)
 ├── docs/
 │
 ├── common/                       # every profile

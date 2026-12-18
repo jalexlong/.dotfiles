@@ -4,7 +4,7 @@ CI runs the same checks on every push (`.github/workflows/shellcheck.yml`), agai
 
 The tarball is checksum-verified before it is extracted — the step downloads and then executes a binary, so an unverified download would be arbitrary code execution in CI.
 
-apt on Ubuntu 24.04 ships shellcheck 0.9.0, well behind the pinned 0.12.0 (0.12 added checks such as SC2337 that older versions miss), so a local `apt install shellcheck` can pass code that CI rejects. For an exact match, install the same tarball the workflow does; on macOS the Brewfile installs the matching version.
+apt on Ubuntu 24.04 ships shellcheck 0.9.0, well behind the pinned 0.12.0 (0.12 added checks such as SC2337 that older versions miss), so a local `apt install shellcheck` can pass code that CI rejects. `./install.sh popos` installs the exact pinned version into `~/.local/bin` ([Packages](packages.md)); on macOS the Brewfile installs the matching version.
 
 To run the checks locally:
 
