@@ -10,10 +10,6 @@
   setting and look). Mark the laptop unfolded in docs/history.md, then
   delete this item.
 
-- [ ] **Re-run the fresh-install test.** The first container runs found the
-  `~/.local/bin` PATH bug; the fix (`b9f06ec`) passed a simulated run on
-  apollo but not the container yet. Run the command under "Fresh-install test"
-  in docs/testing.md and look for `FRESH-INSTALL TEST PASSED`.
 - [ ] **Decide: does `./install.sh base` run on paperweight machines?** If yes,
   paperweight-os and `packages/apt-base.txt` both install some of the same
   tools (harmless, apt skips what is there). Then write the answer into the
