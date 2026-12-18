@@ -154,35 +154,42 @@ alias \
 # tab completion for the git aliases, so `gsw <TAB>` lists branches. git's
 # completion script normally loads lazily on the first `git <TAB>`, so
 # __git_complete does not exist yet at this point: load the script first.
-if ! declare -F __git_complete &> /dev/null; then
-	for _git_comp in \
-		/usr/share/bash-completion/completions/git \
-		/opt/homebrew/etc/bash_completion.d/git-completion.bash \
-		/usr/local/etc/bash_completion.d/git-completion.bash; do
-		# shellcheck source=/dev/null
-		[ -r "$_git_comp" ] && . "$_git_comp" && break
-	done
-	unset _git_comp
-fi
-if declare -F __git_complete &> /dev/null; then
-	__git_complete gcl _git_clone
-	__git_complete gin _git_init
-	__git_complete gad _git_add
-	__git_complete gmv _git_mv
-	__git_complete grs _git_restore
-	__git_complete grm _git_rm
-	__git_complete gdf _git_diff
-	__git_complete glg _git_log
-	__git_complete gsh _git_show
-	__git_complete gst _git_status
-	__git_complete gbr _git_branch
-	__git_complete gcm _git_commit
-	__git_complete gmr _git_merge
-	__git_complete grb _git_rebase
-	__git_complete gsw _git_switch
-	__git_complete gfc _git_fetch
-	__git_complete gpl _git_pull
-	__git_complete gps _git_push
+# The last two are Apple's git (/usr/bin/git), from the Command Line Tools
+# or Xcode. Bash only: zsh's `declare -F` makes a float variable instead
+# of testing for a function, and zsh completes these aliases on its own.
+if [ -n "${BASH_VERSION:-}" ]; then
+	if ! declare -F __git_complete &> /dev/null; then
+		for _git_comp in \
+			/usr/share/bash-completion/completions/git \
+			/opt/homebrew/etc/bash_completion.d/git-completion.bash \
+			/usr/local/etc/bash_completion.d/git-completion.bash \
+			/Library/Developer/CommandLineTools/usr/share/git-core/git-completion.bash \
+			/Applications/Xcode.app/Contents/Developer/usr/share/git-core/git-completion.bash; do
+			# shellcheck source=/dev/null
+			[ -r "$_git_comp" ] && . "$_git_comp" && break
+		done
+		unset _git_comp
+	fi
+	if declare -F __git_complete &> /dev/null; then
+		__git_complete gcl _git_clone
+		__git_complete gin _git_init
+		__git_complete gad _git_add
+		__git_complete gmv _git_mv
+		__git_complete grs _git_restore
+		__git_complete grm _git_rm
+		__git_complete gdf _git_diff
+		__git_complete glg _git_log
+		__git_complete gsh _git_show
+		__git_complete gst _git_status
+		__git_complete gbr _git_branch
+		__git_complete gcm _git_commit
+		__git_complete gmr _git_merge
+		__git_complete grb _git_rebase
+		__git_complete gsw _git_switch
+		__git_complete gfc _git_fetch
+		__git_complete gpl _git_pull
+		__git_complete gps _git_push
+	fi
 fi
 
 # networking
