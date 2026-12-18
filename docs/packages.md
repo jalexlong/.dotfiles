@@ -61,12 +61,19 @@ Some tools have no usable apt version:
 column in `upstream.txt`. A good enough copy from anywhere else (apt, cargo,
 a PPA) is left alone.
 
+On a new machine, `~/.local/bin` is not on PATH until you log in again (the
+login shell adds it only if it already exists). The installer adds it to its
+own PATH, so it finds what it installed; open a new login shell, or log out
+and back in, to use the tools.
+
 ### Checking downloads
 
 GitHub records a SHA-256 for every release file. The installer downloads the
 latest release over HTTPS and checks the file against that hash before it
 unpacks anything; a mismatch deletes the file and stops that tool. A release
-file without a recorded hash is refused, not installed unverified.
+file without a recorded hash is refused, not installed unverified. A download
+that stalls (under 1 KB/s for a minute) is stopped and tried again, up to three
+times.
 
 This catches a corrupted or tampered download. It does not protect against a
 compromised upstream project; only pinning exact versions and hashes in this

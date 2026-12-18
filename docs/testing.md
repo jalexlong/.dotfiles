@@ -30,3 +30,31 @@ is a key that silently does nothing rather than an error you would see.
 `bash -n` alone is not enough, which is why shellcheck is there: it checks syntax only, so it passes code that parses but does the wrong thing, such as `ls --color=always` breaking pipes ([the bug that proved it](history.md#only-the-first-local-aliases-file-loaded)).
 
 The two `-s` flags are not interchangeable. `common/.bash_aliases` and `common/.bash_functions` are bash. `common/.profile.d/*.sh` is sourced by `~/.profile`, which runs under `/bin/sh` on login, so those files must stay POSIX — checking them as bash would let a bashism through.
+
+## Fresh-install test
+
+Lint cannot show whether `./install.sh` works on a new machine, so
+`scripts/test-fresh-install.sh` runs it in a throwaway Ubuntu container
+(Docker needs root, or membership in the `docker` group):
+
+```bash
+sudo docker run --rm -v "$HOME/.dotfiles:/src:ro" ubuntu:24.04 \
+    bash /src/scripts/test-fresh-install.sh
+```
+
+The container starts with only sudo and git. The test runs `base`, then
+`popos`, then `popos` again, which must install nothing, then `--upgrade`, and
+checks that every tool is on PATH. It prints `FRESH-INSTALL TEST PASSED` and
+exits 0, or names what failed. Add install.sh options at the end to test them,
+for example `--no-recommends`. The repo is mounted read-only and copied in, so
+the test never changes it.
+
+It takes a while: the `popos` apt step downloads about 400 MB on a bare image,
+and GitHub release downloads can be slow. The script refuses to run outside a
+container, because it creates a user and changes apt settings.
+
+Run it after a change to `install.sh`, `scripts/` or `packages/`. Its first runs
+found three bugs that apollo could not show, because apollo already had
+everything: the installer could not see its own installs in `~/.local/bin` (not
+on PATH until the next login), it re-read apt's lists on every run (container
+images store them compressed), and a partial download was not retried.
