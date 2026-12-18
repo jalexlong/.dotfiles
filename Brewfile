@@ -7,7 +7,7 @@
 # is the terminal font, at the bottom.
 #
 # Not here because Homebrew does not have them, or has something else:
-#   tldr       a pipx install, done by the installer (see MACOS.md)
+#   tldr       a pipx install, done by the installer (see docs/macos.md)
 #   ytfzf      not in Homebrew
 #   unimatrix  not in Homebrew; the matrix alias falls back to cmatrix
 #   tock       Homebrew's tock is a time tracker, not the clock; the clock

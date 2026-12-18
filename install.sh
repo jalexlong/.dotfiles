@@ -18,7 +18,7 @@ usage: ./install.sh <profile> [options]
 profiles:
   base     common
   popos    common kitty cosmic
-  macos    common macos     [--login-shell bash|zsh]  (see MACOS.md)
+  macos    common macos     [--login-shell bash|zsh]  (see docs/macos.md)
 
 Applying a profile is idempotent -- re-run it after `git pull` to pick up
 newly added packages.

@@ -26,7 +26,7 @@ require_stow() {
 # saves a key by writing a temp file and renaming it over the old one, which
 # turns a per-file link into a plain file and detaches that key from the repo.
 # A folded app directory keeps the rename inside the repo. See "The `cosmic`
-# package" in README.md.
+# package" in docs/desktop.md.
 FOLDING_PACKAGES=(cosmic)
 
 # stow_opts <pkg>: sets STOW_OPTS to the options for that package.

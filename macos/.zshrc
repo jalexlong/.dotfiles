@@ -1,4 +1,4 @@
-# zsh interactive setup. Bash is the preferred shell (see MACOS.md); this keeps
+# zsh interactive setup. Bash is the preferred shell (see docs/macos.md); this keeps
 # zsh -- the macOS default -- at parity by reusing the same aliases and
 # functions, then patching the few places they are bash-only.
 

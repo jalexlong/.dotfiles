@@ -18,7 +18,7 @@ In order, and only what is missing:
 1. **Homebrew**, with its official installer. It asks for your password,
    waits for RETURN, and installs the Xcode Command Line Tools if needed.
 2. **bash 5**. The installer then restarts itself in bash 5.
-3. **The [Brewfile](Brewfile)**: your terminal utilities (neovim, tmux, eza,
+3. **The [Brewfile](../Brewfile)**: your terminal utilities (neovim, tmux, eza,
    fzf, zoxide, btop, gh and the rest), plus `stow` and `iproute2mac`, the
    macOS `ip` and `ss` (see below). It runs `brew bundle --no-upgrade`, so it
    installs only what is missing and upgrades nothing; `upall` upgrades.
