@@ -25,6 +25,15 @@ BIN="$LOCAL/bin"
 STATE="${XDG_STATE_HOME:-$LOCAL/state}/dotfiles"
 WORKFLOW="$DOTFILES/.github/workflows/shellcheck.yml"
 
+# Tools installed here go to ~/.local/bin, which the login shell adds to PATH
+# only if it existed at login. On a new machine it does not, so add it here,
+# or every run would miss what the last run installed and download it again.
+case ":$PATH:" in *":$BIN:"*) ;; *) PATH="$BIN:$PATH" ;; esac
+
+# curl: give up on a stalled download (under 1 KB/s for 60 s) instead of
+# hanging; --retry then tries again. Slow but moving downloads still finish.
+CURL=(curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 20 --speed-limit 1024 --speed-time 60)
+
 # --- messages: the same markers as ~/.bash_functions ------------------------
 if [[ -t 1 && -z ${NO_COLOR-} ]]; then
     C_I=$'\e[1;36m' C_O=$'\e[1;32m' C_W=$'\e[1;33m' C_E=$'\e[1;31m' C_0=$'\e[0m'
@@ -146,7 +155,7 @@ apt_step() {
 release_json() {
     local url="https://api.github.com/repos/$1/releases/latest"
     [[ -n ${2-} ]] && url="https://api.github.com/repos/$1/releases/tags/$2"
-    curl -fsSL --proto '=https' --tlsv1.2 --retry 2 --retry-all-errors \
+    "${CURL[@]}" --retry 2 --retry-all-errors \
         -H 'Accept: application/vnd.github+json' \
         -H 'X-GitHub-Api-Version: 2022-11-28' \
         -o "$TMP/release.json" "$url" \
@@ -157,7 +166,7 @@ release_tag() { jq -r '.tag_name' "$TMP/release.json"; }
 
 # download_verified <url> <sha256> <dest>
 download_verified() {
-    curl -fsSL --proto '=https' --tlsv1.2 --retry 3 --retry-all-errors -o "$3" "$1" \
+    "${CURL[@]}" --retry 3 --retry-all-errors -o "$3" "$1" \
         || { err "download failed: $1"; return 1; }
     if ! printf '%s  %s\n' "$2" "$3" | sha256sum -c --quiet - > /dev/null 2>&1; then
         rm -f "$3"
