@@ -65,12 +65,6 @@ The one exception is `cosmic`, which must fold (see [The `cosmic` package](deskt
 It is listed in `FOLDING_PACKAGES` in `_stow-lib.sh` and is stowed
 without `--no-folding`.
 
-## Removed profiles
-
-The `sway` and `chromebook` profiles were removed. Those desktops are owned by
-`paperweight-skel` and `paperweight-chromebook` now. The `scripts/packages-*.sh`
-files that used to install apt packages are gone too; that is paperweight-os's job.
-
 ## Applying packages by hand
 
 Dry-run a package:
@@ -108,6 +102,7 @@ Then re-run the apply script.
 
 ### Unfolding a machine stowed before `--no-folding`
 
+Needed until every machine is unfolded (see [History](history.md#stow-folded-directories-until-0bd0efa)).
 A machine first stowed before commit `0bd0efa` has folded links like
 `~/.local -> .dotfiles/common/.local`, and its programs' data is sitting inside
 the repo. Restowing fails with `source is an absolute symlink` (pipx's links)

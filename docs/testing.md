@@ -27,6 +27,6 @@ shellcheck errors out on a file it cannot read rather than skipping it, and
 syntax errors, but these run under tmux's `run-shell`, where a broken script
 is a key that silently does nothing rather than an error you would see.
 
-`bash -n` alone is not enough, which is why shellcheck is there. It passed cleanly the entire time `source ~/.local/aliases/*` was silently loading only the first file, and would pass on `ls --color=always` breaking pipes too.
+`bash -n` alone is not enough, which is why shellcheck is there: it checks syntax only, so it passes code that parses but does the wrong thing, such as `ls --color=always` breaking pipes ([the bug that proved it](history.md#only-the-first-local-aliases-file-loaded)).
 
 The two `-s` flags are not interchangeable. `common/.bash_aliases` and `common/.bash_functions` are bash. `common/.profile.d/*.sh` is sourced by `~/.profile`, which runs under `/bin/sh` on login, so those files must stay POSIX — checking them as bash would let a bashism through.

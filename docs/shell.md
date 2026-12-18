@@ -21,7 +21,7 @@ The same script rewrites one line of `~/.bashrc` in place, the only case where i
 [ -d "$HOME/.cargo/bin" ] && export PATH="$HOME/.cargo/bin:$PATH"
 ```
 
-`~/.bashrc` is sourced more than once per login — `~/.profile` sources it, and the `reload` alias sources `~/.profile` and `~/.bashrc` back to back — so an unguarded prepend adds another copy of the same directory every time. That is how `$PATH` ended up with `~/.local/bin` in it six times and `~/.cargo/bin` four times. The script wraps it in a membership test.
+`~/.bashrc` is sourced more than once per login — `~/.profile` sources it, and the `reload` alias sources `~/.profile` and `~/.bashrc` back to back — so an unguarded prepend adds another copy of the same directory every time. The script wraps it in a membership test ([why it matters](history.md#path-held-the-same-directories-many-times)).
 
 It has to rewrite rather than append, because by the time an appended block would run the duplicate is already in `$PATH`.
 

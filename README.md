@@ -58,6 +58,7 @@ cacheclean     empty ~/.cache, after showing its size and asking
 - [COSMIC and kitty](docs/desktop.md): the `cosmic` package, fonts, default terminal
 - [macOS](docs/macos.md)
 - [Testing](docs/testing.md): shellcheck and CI
+- [History](docs/history.md): how things used to be, and why they changed
 
 ## Rules
 

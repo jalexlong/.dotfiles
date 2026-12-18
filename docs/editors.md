@@ -32,8 +32,8 @@ Completion as you type, errors inline, go-to-definition, rename, quick fixes
 and format on save, through language servers. It uses only what Neovim has
 built in (0.11 or newer: `vim.lsp.config`, `vim.lsp.completion`,
 `vim.diagnostic`), so there is **no plugin manager and no plugins** to update.
-That is deliberate, after earlier setups with many plugins became hard to
-follow. LazyVim and Mason were considered and skipped: LazyVim replaces the
+That is deliberate: a plugin-free config stays easy to follow
+([history](history.md#plugin-heavy-neovim-setups)). LazyVim and Mason were considered and skipped: LazyVim replaces the
 config with its own, and Mason installs a second copy of every tool.
 
 Each language's tools come from that language's own installer, so the
