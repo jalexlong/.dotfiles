@@ -1,0 +1,3 @@
+[
+    (appid: "^kitty-float$", title: ".*", enabled: true),
+]

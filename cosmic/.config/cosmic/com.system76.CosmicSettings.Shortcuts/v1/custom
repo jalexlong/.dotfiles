@@ -1,7 +1,3 @@
 {
-    (
-        modifiers: [
-            Super,
-        ],
-    ): System(Launcher),
+    (modifiers: [Super, Shift], key: "t"): Spawn("kitty --class kitty-float"),
 }
