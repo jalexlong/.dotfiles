@@ -220,12 +220,43 @@ function pullall() {
     return 0
 }
 
-# quick bash refresh
+# quick bash refresh: the same reload as the `reload` alias (~/.profile, then
+# ~/.bashrc), plus cd ~ and a clear screen
 function refresh() {
     cd "$HOME" || return 1
     clear
     # shellcheck source=/dev/null
-    source ~/.bashrc
+    source ~/.profile && source ~/.bashrc
+}
+
+# empty the cache directory, after showing its size and asking first.
+# Running apps rebuild their caches, but close big ones (browsers) first.
+function cacheclean() {
+    local dir=${XDG_CACHE_HOME:-$HOME/.cache} size reply
+
+    # never let a strange XDG_CACHE_HOME point this at / or $HOME
+    if [[ -z $dir || $dir == / || $dir == "$HOME" || $dir == "$HOME/" ]]; then
+        _msg_err "refusing to empty $dir"
+        return 1
+    fi
+    if [[ ! -d $dir ]]; then
+        _msg_info "nothing to clean: $dir does not exist"
+        return 0
+    fi
+
+    size=$(du -sh "$dir" 2> /dev/null | cut -f1)
+    read -r -p "[?] Delete everything in $dir ($size)? [y/N] " reply
+    if [[ $reply != [yY]* ]]; then
+        _msg_info "left $dir alone"
+        return 0
+    fi
+
+    # find, not rm $dir/*: the glob skips dotfiles and fails on huge directories
+    if ! find "$dir" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +; then
+        _msg_err "some files in $dir could not be removed"
+        return 1
+    fi
+    _msg_ok "emptied $dir (was $size)"
 }
 
 # mkdir <dir> + cd <dir>

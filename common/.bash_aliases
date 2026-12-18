@@ -12,11 +12,11 @@
 # first file was ever loaded, and the rest silently became arguments to it. On an
 # empty directory the glob stays literal and source errors on startup instead.
 if [ -d ~/.local/aliases ]; then
-    for _alias_file in ~/.local/aliases/*; do
-        # shellcheck source=/dev/null
-        [ -r "$_alias_file" ] && . "$_alias_file"
-    done
-    unset _alias_file
+	for _alias_file in ~/.local/aliases/*; do
+		# shellcheck source=/dev/null
+		[ -r "$_alias_file" ] && . "$_alias_file"
+	done
+	unset _alias_file
 fi
 
 # bash config reload in-place
@@ -40,47 +40,42 @@ if command -v eza &> /dev/null; then
 	# so `ls /var/root` parsed /var/root as the --icons value and failed with
 	# "invalid value '/var/root' for '--icons'". Only a following word that
 	# starts with - (ll, la) slipped through.
-	alias ls="eza --color=auto --group-directories-first --icons=auto "
+	alias ls="eza --color=auto --group-directories-first --icons=auto"
 	alias \
 		lt="eza -aHT --level=3" \
-		lst="eza -aHT --level=3" \
 		ltl="eza -lahHT --level=3"
 elif command -v exa &> /dev/null; then
-	alias ls="exa --color=auto --group-directories-first "
+	alias ls="exa --color=auto --group-directories-first"
 	alias \
 		lt="exa -aHT --level=3" \
-		lst="exa -aHT --level=3" \
 		ltl="exa -lahHT --level=3"
 else
 	# --color=auto, never =always: `always` emits escape codes even when stdout
 	# is a pipe, so `ls | grep '^name$'` stops matching.
-	alias ls="ls --color=auto "
+	alias ls="ls --color=auto"
 	if command -v tree &> /dev/null; then
 		alias \
 			lt="tree -a -L 3" \
-			lst="tree -a -L 3" \
 			ltl="tree -a -L 3 -p -h"
 	fi
 fi
 
 # vi/vim/nvim
 if command -v nvim &> /dev/null; then
-    alias \
-        snvim="sudo nvim "
+	alias \
+		snvim="sudo nvim"
 elif command -v vim &> /dev/null; then
-    alias \
-        vi="vim " \
-        svim="sudo vim "
+	alias \
+		vi="vim" \
+		svim="sudo vim"
 fi
 
 # accidental input of extra vim :q - aka rage quit
 if command -v cowsay &> /dev/null; then
 	alias \
-		:q="cowsay -f eyes \"Listen bud, this isn't vim! Get that outta \
-	  here!! At least have the dang decency to look at the screen before \
-	  you start quitting out of things...\"" \
-	  	:qa=":q" \
-	  	:w=":q" \
+		:q="cowsay -f eyes \"Listen bud, this isn't vim! Get that outta here!! At least have the dang decency to look at the screen before you start quitting out of things...\"" \
+		:qa=":q" \
+		:w=":q" \
 		:wq=":q"
 fi
 
@@ -101,13 +96,12 @@ alias \
 alias \
 	la="ls -a" \
 	ll="ls -lh" \
-	lsa="ls -lah" \
 	lla="ls -lah"
 
 # file operations
 alias \
 	cpd="cp -R" \
-	smv="sudo mv " \
+	smv="sudo mv" \
 	rmd="rm -r" \
 	srm="sudo rm" \
 	srmd="sudo rm -r" \
@@ -116,43 +110,80 @@ alias \
 
 # tmux
 alias \
-	tmls="tmux ls " \
-	tmn="tmux new " \
-	tma="tmux attach " \
-	tmrm="tmux kill-session -t " \
+	tmls="tmux ls" \
+	tmn="tmux new" \
+	tma="tmux attach" \
+	tmrm="tmux kill-session -t" \
 	tmrmd="tmux kill-server"
 
-# quick configs
+# quick configs. Single quotes on purpose: $EDITOR expands when the alias
+# runs, not when this file loads, so it follows a later change to EDITOR. With
+# double quotes an empty EDITOR left `vbash` as ` ~/.bashrc`, which tries to
+# RUN the file instead of opening it.
 alias \
-	vbash="vim ~/.bashrc" \
-	valias="vim ~/.bash_aliases" \
-    vfunc="vim ~/.bash_functions" \
-    vprofile="vim ~/.profile" \
-	vvim="vim ~/.vimrc" \
-	vnvim="vim ~/.config/nvim/init.vim" \
-	vtmux="vim ~/.tmux.conf" \
-    vssh="vim ~/.ssh/"
+	vbash='${EDITOR:-vi} ~/.bashrc' \
+	valias='${EDITOR:-vi} ~/.bash_aliases' \
+	vfunc='${EDITOR:-vi} ~/.bash_functions' \
+	vprofile='${EDITOR:-vi} ~/.profile' \
+	vvim='${EDITOR:-vi} ~/.vimrc' \
+	vnvim='${EDITOR:-vi} ~/.config/nvim/init.vim' \
+	vtmux='${EDITOR:-vi} ~/.tmux.conf' \
+	vssh='${EDITOR:-vi} ~/.ssh/'
 
 # git
 alias \
-	gcl="git clone " \
-	gin="git init " \
-	gad="git add " \
-	gmv="git mv " \
-	grs="git restore " \
-	grm="git rm " \
-	gdf="git diff " \
-	glg="git log " \
-	gsh="git show " \
-	gst="git status " \
-	gbr="git branch " \
-	gcm="git commit " \
-	gmr="git merge " \
-	grb="git rebase " \
-	gsw="git switch " \
-	gfc="git fetch " \
-	gpl="git pull " \
-	gps="git push "
+	gcl="git clone" \
+	gin="git init" \
+	gad="git add" \
+	gmv="git mv" \
+	grs="git restore" \
+	grm="git rm" \
+	gdf="git diff" \
+	glg="git log" \
+	gsh="git show" \
+	gst="git status" \
+	gbr="git branch" \
+	gcm="git commit" \
+	gmr="git merge" \
+	grb="git rebase" \
+	gsw="git switch" \
+	gfc="git fetch" \
+	gpl="git pull" \
+	gps="git push"
+
+# tab completion for the git aliases, so `gsw <TAB>` lists branches. git's
+# completion script normally loads lazily on the first `git <TAB>`, so
+# __git_complete does not exist yet at this point: load the script first.
+if ! declare -F __git_complete &> /dev/null; then
+	for _git_comp in \
+		/usr/share/bash-completion/completions/git \
+		/opt/homebrew/etc/bash_completion.d/git-completion.bash \
+		/usr/local/etc/bash_completion.d/git-completion.bash; do
+		# shellcheck source=/dev/null
+		[ -r "$_git_comp" ] && . "$_git_comp" && break
+	done
+	unset _git_comp
+fi
+if declare -F __git_complete &> /dev/null; then
+	__git_complete gcl _git_clone
+	__git_complete gin _git_init
+	__git_complete gad _git_add
+	__git_complete gmv _git_mv
+	__git_complete grs _git_restore
+	__git_complete grm _git_rm
+	__git_complete gdf _git_diff
+	__git_complete glg _git_log
+	__git_complete gsh _git_show
+	__git_complete gst _git_status
+	__git_complete gbr _git_branch
+	__git_complete gcm _git_commit
+	__git_complete gmr _git_merge
+	__git_complete grb _git_rebase
+	__git_complete gsw _git_switch
+	__git_complete gfc _git_fetch
+	__git_complete gpl _git_pull
+	__git_complete gps _git_push
+fi
 
 # networking
 alias \
@@ -280,14 +311,11 @@ alias sudo="sudo "
 # python
 alias py="python3"
 
-# clear cache
-alias clean="rm -rf ~/.cache/*"
-
 # clear screen
-alias cls="clear "
+alias cls="clear"
 
 # fastfetch
-alias ff="fastfetch "
+alias ff="fastfetch"
 
 # kitty icat (view images in terminal)
 alias icat="kitty +kitten icat"
@@ -315,9 +343,9 @@ fi
 
 # matrix effect
 if command -v unimatrix &> /dev/null; then
-    alias matrix="unimatrix -s 93 -c magenta"
+	alias matrix="unimatrix -s 93 -c magenta"
 elif command -v cmatrix &> /dev/null; then
-    alias matrix="cmatrix "
+	alias matrix="cmatrix"
 fi
 
 # tty-clock -> tock (rust, btw)
@@ -343,28 +371,28 @@ fi
 # sourced by ~/.bashrc after PS1 is set, so it wins.
 # shellcheck disable=SC2154  # debian_chroot is set by the distro's ~/.bashrc
 if [ -x /usr/bin/tput ] && tput setaf 1 >/dev/null 2>&1; then
-    # bold green user@host, bold blue path. for an all-green prompt, change
-    # the 01;34 below to 01;32.
-    PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+	# bold green user@host, bold blue path. for an all-green prompt, change
+	# the 01;34 below to 01;32.
+	PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
 
-    # ~/.bashrc adds the "user@host: dir" window title for TERM=xterm*, but it
-    # does that BEFORE this file runs, so redefining PS1 above dropped it.
-    # xterm-kitty matches xterm*, so put it back.
-    case "$TERM" in
-        xterm*|rxvt*)
-            PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
-            ;;
-    esac
+	# ~/.bashrc adds the "user@host: dir" window title for TERM=xterm*, but it
+	# does that BEFORE this file runs, so redefining PS1 above dropped it.
+	# xterm-kitty matches xterm*, so put it back.
+	case "$TERM" in
+		xterm*|rxvt*)
+			PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
+			;;
+	esac
 fi
 
 # ESP-IDF: `get_idf` loads it into the current shell (needs Python 3.10+,
 # so put Homebrew's python3 ahead of /usr/bin first). Only where it's installed.
 if [ -f "$HOME/esp/esp-idf/export.sh" ]; then
-    get_idf() {
-        if [ -x /opt/homebrew/bin/brew ]; then
-            eval "$(/opt/homebrew/bin/brew shellenv bash)"
-        fi
-        # shellcheck source=/dev/null
-        . "$HOME/esp/esp-idf/export.sh"
-    }
+	get_idf() {
+		if [ -x /opt/homebrew/bin/brew ]; then
+			eval "$(/opt/homebrew/bin/brew shellenv bash)"
+		fi
+		# shellcheck source=/dev/null
+		. "$HOME/esp/esp-idf/export.sh"
+	}
 fi
