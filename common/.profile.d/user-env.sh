@@ -10,22 +10,22 @@
 # idempotent: the `reload` alias does exactly that, so an unguarded
 # PATH="$dir:$PATH" stacks another copy every single time it is run.
 path_prepend() {
-    case ":${PATH}:" in
-        *":$1:"*) ;;
-        *) PATH="$1:$PATH" ;;
-    esac
+	case ":${PATH}:" in
+		*":$1:"*) ;;
+		*) PATH="$1:$PATH" ;;
+	esac
 }
 
 # set EDITOR to nvim/vim/vi respectively
 if command -v nvim > /dev/null 2>&1; then
-    export EDITOR=nvim
-    export VISUAL=nvim
+	export EDITOR=nvim
+	export VISUAL=nvim
 elif command -v vim > /dev/null 2>&1; then
-    export EDITOR=vim
-    export VISUAL=vim
+	export EDITOR=vim
+	export VISUAL=vim
 elif command -v vi > /dev/null 2>&1; then
-    export EDITOR=vi
-    export VISUAL=vi
+	export EDITOR=vi
+	export VISUAL=vi
 fi
 
 # collapse duplicate PATH entries, keeping the first occurrence of each.
@@ -36,19 +36,19 @@ fi
 # another copy before this file gets a say. ~/.profile is distro-owned and left
 # unpatched so its updates keep flowing, which means the cleanup belongs here.
 path_dedupe() {
-    _pd_new=''
-    _pd_ifs=$IFS
-    IFS=:
-    for _pd_dir in $PATH; do
-        [ -n "$_pd_dir" ] || continue
-        case ":$_pd_new:" in
-            *":$_pd_dir:"*) ;;
-            *) _pd_new="${_pd_new:+$_pd_new:}$_pd_dir" ;;
-        esac
-    done
-    IFS=$_pd_ifs
-    PATH=$_pd_new
-    unset _pd_new _pd_ifs _pd_dir
+	_pd_new=''
+	_pd_ifs=$IFS
+	IFS=:
+	for _pd_dir in $PATH; do
+		[ -n "$_pd_dir" ] || continue
+		case ":$_pd_new:" in
+			*":$_pd_dir:"*) ;;
+			*) _pd_new="${_pd_new:+$_pd_new:}$_pd_dir" ;;
+		esac
+	done
+	IFS=$_pd_ifs
+	PATH=$_pd_new
+	unset _pd_new _pd_ifs _pd_dir
 }
 
 # user's private bin directories

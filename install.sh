@@ -4,12 +4,12 @@
 # releases for what apt lacks); the macos profile uses Homebrew and the
 # Brewfile. See docs/packages.md. --no-packages links only; --no-recommends
 # keeps apt lean (no Recommends).
-set -euo pipefail
 
-DOTFILES="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
+script=$(realpath "$0") || exit
+DOTFILES=${script%/*}
 
 usage() {
-    cat <<'USAGE'
+	cat <<'USAGE'
 usage: ./install.sh <profile> [options]
 
 profiles:
@@ -26,10 +26,20 @@ newly added packages.
 USAGE
 }
 
-case "${1:-}" in
-    base)  shift; exec "$DOTFILES/scripts/apply-base.sh" "$@" ;;
-    popos) shift; exec "$DOTFILES/scripts/apply-popos.sh" "$@" ;;
-    macos) shift; exec "$DOTFILES/scripts/apply-macos.sh" "$@" ;;
-    -h|--help|"") usage; exit 0 ;;
-    *) echo "error: unknown profile '$1'" >&2; echo >&2; usage >&2; exit 2 ;;
+case $1 in
+	base|popos|macos)
+		profile=$1
+		shift
+		exec "$DOTFILES/scripts/apply-$profile.sh" "$@"
+		;;
+	-h|--help|'')
+		usage
+		exit 0
+		;;
+	*)
+		echo "error: unknown profile '$1'" >&2
+		echo >&2
+		usage >&2
+		exit 2
+		;;
 esac

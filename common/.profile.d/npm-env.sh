@@ -7,8 +7,8 @@
 # has somewhere to run. This just puts its bin dir first on PATH.
 
 if [ -d "$HOME/.local/node22/bin" ]; then
-    case ":$PATH:" in
-        *":$HOME/.local/node22/bin:"*) ;;
-        *) export PATH="$HOME/.local/node22/bin:$PATH" ;;
-    esac
+	case ":$PATH:" in
+		*":$HOME/.local/node22/bin:"*) ;;
+		*) export PATH="$HOME/.local/node22/bin:$PATH" ;;
+	esac
 fi

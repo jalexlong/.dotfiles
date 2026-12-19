@@ -31,6 +31,35 @@ is a key that silently does nothing rather than an error you would see.
 
 The two `-s` flags are not interchangeable. `common/.bash_aliases` and `common/.bash_functions` are bash. `common/.profile.d/*.sh` is sourced by `~/.profile`, which runs under `/bin/sh` on login, so those files must stay POSIX — checking them as bash would let a bashism through.
 
+## Style
+
+The shell code follows the [YSAP bash style guide](https://style.ysap.sh):
+tabs, lines of at most 80 columns (a tab counts as 8), `[[ ]]` and `(( ))`,
+`name() {` without the `function` keyword, `local` for every function
+variable, no semicolons outside `if`/`while`/`for` headers, and
+single quotes for any string that expands nothing. Long lines wrap with a
+trailing `\` and a continuation indented four spaces past the line it
+continues. Prefer bash builtins (parameter expansion, `read`, `{1..n}`) to
+forking `sed`, `awk` or `seq` for simple string work.
+
+The scripts do not use `set -e`. Each command whose failure should stop the
+run is checked where it runs (`cmd || exit`, `if ! cmd; then`), so an
+expected failure never ends a run by accident. `set -uo pipefail` stays.
+
+Three deliberate exceptions:
+
+- `common/.profile.d/*.sh` runs under `/bin/sh`, so it keeps POSIX `[ ]` and
+  `case`. So do the loader blocks that `scripts/ensure-shell-loaders.sh`
+  writes into `~/.profile` and `~/.bashrc`.
+- `please` in `common/.bash_aliases` is the one `eval`: re-running your own
+  previous command line exactly as typed is what it is for (see its comment).
+- `macos/.bashrc` sources `zoxide init bash` from a process substitution
+  rather than `eval`ing it. That needs bash 4 or later, the only bash this
+  repo supports on a Mac.
+
+shellcheck does not check line length. [style-check](https://github.com/bahamas10/style-check),
+from the guide's author, checks line length, blank lines and indentation.
+
 ## Fresh-install test
 
 Lint cannot show whether `./install.sh` works on a new machine, so

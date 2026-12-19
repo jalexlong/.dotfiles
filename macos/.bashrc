@@ -6,8 +6,8 @@
 
 # non-interactive shells (scp, `bash -c`) get nothing from here
 case $- in
-    *i*) ;;
-    *) return ;;
+	*i*) ;;
+	*) return ;;
 esac
 
 HISTCONTROL=ignoreboth
@@ -17,22 +17,24 @@ shopt -s histappend checkwinsize
 
 # bash-completion@2 (needs bash >= 4.2; /bin/bash 3.2 never gets here as a
 # login shell, see ~/.bash_profile). brew's own completions come with it.
-if [ "${BASH_VERSINFO[0]}" -ge 5 ] && [ -n "${HOMEBREW_PREFIX:-}" ] &&
-    [ -r "$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh" ]; then
-    # shellcheck source=/dev/null
-    . "$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh"
+if ((BASH_VERSINFO[0] >= 5)) && [[ -n ${HOMEBREW_PREFIX:-} &&
+	-r $HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh ]]; then
+	# shellcheck source=/dev/null
+	. "$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh"
 fi
 
-if [ -f "$HOME/.bash_aliases" ]; then
-    # shellcheck source=/dev/null
-    . "$HOME/.bash_aliases"
+if [[ -f $HOME/.bash_aliases ]]; then
+	# shellcheck source=/dev/null
+	. "$HOME/.bash_aliases"
 fi
 
-if [ -f "$HOME/.bash_functions" ]; then
-    # shellcheck source=/dev/null
-    . "$HOME/.bash_functions"
+if [[ -f $HOME/.bash_functions ]]; then
+	# shellcheck source=/dev/null
+	. "$HOME/.bash_functions"
 fi
 
-if command -v zoxide >/dev/null 2>&1; then
-    eval "$(zoxide init bash)"
+# sourced from a process substitution rather than eval'd
+if command -v zoxide &>/dev/null; then
+	# shellcheck source=/dev/null
+	. <(zoxide init bash)
 fi

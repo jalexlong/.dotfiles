@@ -8,25 +8,31 @@
 # include optional aliases
 #
 # `source dir/*` does NOT source every match: source takes ONE file and treats
-# any remaining words as positional parameters ($1, $2, ...) for it. So only the
-# first file was ever loaded, and the rest silently became arguments to it. On an
-# empty directory the glob stays literal and source errors on startup instead.
-if [ -d ~/.local/aliases ]; then
+# any remaining words as positional parameters ($1, $2, ...) for it. So only
+# the first file was ever loaded, and the rest silently became arguments to
+# it. On an empty directory the glob stays literal and source errors on
+# startup instead.
+if [[ -d ~/.local/aliases ]]; then
 	for _alias_file in ~/.local/aliases/*; do
 		# shellcheck source=/dev/null
-		[ -r "$_alias_file" ] && . "$_alias_file"
+		[[ -r $_alias_file ]] && . "$_alias_file"
 	done
 	unset _alias_file
 fi
 
 # bash config reload in-place
-alias reload="source ~/.profile && source ~/.bashrc"
+alias reload='source ~/.profile && source ~/.bashrc'
 
-# print PATH nicely
-alias path='echo "$PATH" | tr ":" "\n"'
+# print PATH nicely, one directory per line. A function, not an alias, so
+# the expansion needs no nested quoting; unalias first for the reason given
+# at the ip aliases below.
+unalias path 2> /dev/null
+path() {
+	printf '%s\n' "${PATH//:/$'\n'}"
+}
 
 # query command paths and aliases
-alias cv="command -v"
+alias cv='command -v'
 
 # Command upgrades
 # ls
@@ -36,85 +42,91 @@ alias cv="command -v"
 # fails outright with "invalid tab size". Defining them once outside the
 # conditional silently broke them on any machine without eza installed.
 if command -v eza &> /dev/null; then
-	# --icons=auto, never a bare --icons: in eza 0.23 the value is optional,
-	# so `ls /var/root` parsed /var/root as the --icons value and failed with
-	# "invalid value '/var/root' for '--icons'". Only a following word that
-	# starts with - (ll, la) slipped through.
-	alias ls="eza --color=auto --group-directories-first --icons=auto"
+	# --icons=auto, never a bare --icons: in eza 0.23 the value is
+	# optional, so `ls /var/root` parsed /var/root as the --icons value and
+	# failed with "invalid value '/var/root' for '--icons'". Only a
+	# following word that starts with - (ll, la) slipped through.
+	alias ls='eza --color=auto --group-directories-first --icons=auto'
 	alias \
-		lt="eza -aHT --level=3" \
-		ltl="eza -lahHT --level=3"
+		lt='eza -aHT --level=3' \
+		ltl='eza -lahHT --level=3'
 elif command -v exa &> /dev/null; then
-	alias ls="exa --color=auto --group-directories-first"
+	alias ls='exa --color=auto --group-directories-first'
 	alias \
-		lt="exa -aHT --level=3" \
-		ltl="exa -lahHT --level=3"
+		lt='exa -aHT --level=3' \
+		ltl='exa -lahHT --level=3'
 else
-	# --color=auto, never =always: `always` emits escape codes even when stdout
-	# is a pipe, so `ls | grep '^name$'` stops matching.
-	alias ls="ls --color=auto"
+	# --color=auto, never =always: `always` emits escape codes even when
+	# stdout is a pipe, so `ls | grep '^name$'` stops matching.
+	alias ls='ls --color=auto'
 	if command -v tree &> /dev/null; then
 		alias \
-			lt="tree -a -L 3" \
-			ltl="tree -a -L 3 -p -h"
+			lt='tree -a -L 3' \
+			ltl='tree -a -L 3 -p -h'
 	fi
 fi
 
 # vi/vim/nvim
 if command -v nvim &> /dev/null; then
 	alias \
-		snvim="sudo nvim"
+		snvim='sudo nvim'
 elif command -v vim &> /dev/null; then
 	alias \
-		vi="vim" \
-		svim="sudo vim"
+		vi='vim' \
+		svim='sudo vim'
 fi
 
 # accidental input of extra vim :q - aka rage quit
 if command -v cowsay &> /dev/null; then
+	_rage_quit() {
+		cowsay -f eyes "Listen bud, this isn't vim!" \
+		    'Get that outta here!! At least have the dang decency' \
+		    'to look at the screen before you start quitting out' \
+		    'of things...'
+	}
 	alias \
-		:q="cowsay -f eyes \"Listen bud, this isn't vim! Get that outta here!! At least have the dang decency to look at the screen before you start quitting out of things...\"" \
-		:qa=":q" \
-		:w=":q" \
-		:wq=":q"
+		:q='_rage_quit' \
+		:qa=':q' \
+		:w=':q' \
+		:wq=':q'
 fi
 
 # directory shortcuts
 alias \
-	home="cd ~" \
-	conf="cd ~/.config" \
-	dots="cd ~/.dotfiles" \
-	desk="cd ~/Desktop" \
-	docs="cd ~/Documents" \
-	dldz="cd ~/Downloads" \
-	pics="cd ~/Pictures" \
-	proj="cd ~/Code" \
-	vids="cd ~/Videos" \
-	jams="cd ~/Music"
+	home='cd ~' \
+	conf='cd ~/.config' \
+	dots='cd ~/.dotfiles' \
+	desk='cd ~/Desktop' \
+	docs='cd ~/Documents' \
+	dldz='cd ~/Downloads' \
+	pics='cd ~/Pictures' \
+	proj='cd ~/Code' \
+	vids='cd ~/Videos' \
+	jams='cd ~/Music'
 
 # navigation (tree variants are defined with the ls alias above)
 alias \
-	la="ls -a" \
-	ll="ls -lh" \
-	lla="ls -lah"
+	la='ls -a' \
+	ll='ls -lh' \
+	lla='ls -lah'
 
 # file operations
 alias \
-	cpd="cp -R" \
-	smv="sudo mv" \
-	rmd="rm -r" \
-	srm="sudo rm" \
-	srmd="sudo rm -r" \
-	mkd="mkdir -p" \
-	smkd="sudo mkdir -p"
+	cpd='cp -R' \
+	smv='sudo mv' \
+	rmd='rm -r' \
+	srm='sudo rm' \
+	srmd='sudo rm -r' \
+	mkd='mkdir -p' \
+	smkd='sudo mkdir -p'
 
 # tmux
 alias \
-	tmls="tmux ls" \
-	tmn="tmux new" \
-	tma="tmux attach" \
-	tmrm="tmux kill-session -t" \
-	tmrmd="tmux kill-server"
+	tmls='tmux ls' \
+	tmn='tmux new' \
+	tma='tmux attach' \
+	tmrm='tmux kill-session -t' \
+	tmrmd='tmux kill-server'
 
 # quick configs. Single quotes on purpose: $EDITOR expands when the alias
 # runs, not when this file loads, so it follows a later change to EDITOR. With
@@ -132,24 +144,24 @@ alias \
 
 # git
 alias \
-	gcl="git clone" \
-	gin="git init" \
-	gad="git add" \
-	gmv="git mv" \
-	grs="git restore" \
-	grm="git rm" \
-	gdf="git diff" \
-	glg="git log" \
-	gsh="git show" \
-	gst="git status" \
-	gbr="git branch" \
-	gcm="git commit" \
-	gmr="git merge" \
-	grb="git rebase" \
-	gsw="git switch" \
-	gfc="git fetch" \
-	gpl="git pull" \
-	gps="git push"
+	gcl='git clone' \
+	gin='git init' \
+	gad='git add' \
+	gmv='git mv' \
+	grs='git restore' \
+	grm='git rm' \
+	gdf='git diff' \
+	glg='git log' \
+	gsh='git show' \
+	gst='git status' \
+	gbr='git branch' \
+	gcm='git commit' \
+	gmr='git merge' \
+	grb='git rebase' \
+	gsw='git switch' \
+	gfc='git fetch' \
+	gpl='git pull' \
+	gps='git push'
 
 # tab completion for the git aliases, so `gsw <TAB>` lists branches. git's
 # completion script normally loads lazily on the first `git <TAB>`, so
@@ -157,18 +169,20 @@ alias \
 # The last two are Apple's git (/usr/bin/git), from the Command Line Tools
 # or Xcode. Bash only: zsh's `declare -F` makes a float variable instead
 # of testing for a function, and zsh completes these aliases on its own.
-if [ -n "${BASH_VERSION:-}" ]; then
+if [[ -n ${BASH_VERSION:-} ]]; then
 	if ! declare -F __git_complete &> /dev/null; then
+		_bc=bash_completion.d/git-completion.bash
+		_gc=usr/share/git-core/git-completion.bash
 		for _git_comp in \
 			/usr/share/bash-completion/completions/git \
-			/opt/homebrew/etc/bash_completion.d/git-completion.bash \
-			/usr/local/etc/bash_completion.d/git-completion.bash \
-			/Library/Developer/CommandLineTools/usr/share/git-core/git-completion.bash \
-			/Applications/Xcode.app/Contents/Developer/usr/share/git-core/git-completion.bash; do
+			"/opt/homebrew/etc/$_bc" \
+			"/usr/local/etc/$_bc" \
+			"/Library/Developer/CommandLineTools/$_gc" \
+			"/Applications/Xcode.app/Contents/Developer/$_gc"; do
 			# shellcheck source=/dev/null
-			[ -r "$_git_comp" ] && . "$_git_comp" && break
+			[[ -r $_git_comp ]] && . "$_git_comp" && break
 		done
-		unset _git_comp
+		unset _git_comp _bc _gc
 	fi
 	if declare -F __git_complete &> /dev/null; then
 		__git_complete gcl _git_clone
@@ -194,9 +208,9 @@ fi
 
 # networking
 alias \
-	pingme="ping -c64 google.com" \
-	traceme="traceroute google.com" \
-	myip="curl -fsS https://icanhazip.com"
+	pingme='ping -c64 google.com' \
+	traceme='traceroute google.com' \
+	myip='curl -fsS https://icanhazip.com'
 
 # ip/ipa/ipl/ipr: iproute2 on Linux, iproute2mac on macOS (`brew install
 # iproute2mac`, which ./install.sh macos does). Same flags, same output.
@@ -210,46 +224,68 @@ alias \
 unalias ip ipa ipl ipr 2> /dev/null
 if command -v ip &> /dev/null; then
 	alias \
-		ip="ip -c" \
-		ipa="ip -br -4 addr" \
-		ipl="ip -br link" \
-		ipr="ip route"
+		ip='ip -c' \
+		ipa='ip -br -4 addr' \
+		ipl='ip -br link' \
+		ipr='ip route'
 else
 	# No ip command (a Mac without iproute2mac): the same names, built from
 	# ifconfig in the same brief layout.
-	# State follows iproute2mac: ifconfig's "status: active" is UP, any other
-	# status is DOWN, and no status line at all (lo0, tunnels) is UNKNOWN. The
-	# status line comes last, so each interface is printed once it is complete.
+	# State follows iproute2mac: ifconfig's "status: active" is UP, any
+	# other status is DOWN, and no status line at all (lo0, tunnels) is
+	# UNKNOWN. The status line comes last, so each interface is printed once
+	# it is complete.
 	ipa() {
 		ifconfig | awk '
-			# prefix length from a netmask, hex (macOS) or dotted (net-tools)
-			function prefix(m,   n, i, d, parts) {
+			# prefix length from a netmask, hex (macOS) or dotted
+			# (net-tools)
+			function prefix(m,   n, i, d, parts, hex) {
 				n = 0
+				hex = "0123456789abcdef"
 				if (m ~ /^0x/) {
 					m = tolower(substr(m, 3))
 					for (i = 1; i <= length(m); i++) {
-						d = index("0123456789abcdef", substr(m, i, 1)) - 1
-						while (d) { n += d % 2; d = int(d / 2) }
+						d = substr(m, i, 1)
+						d = index(hex, d) - 1
+						while (d) {
+							n += d % 2
+							d = int(d / 2)
+						}
 					}
 				} else {
 					split(m, parts, ".")
 					for (i = 1; i <= 4; i++) {
 						d = parts[i] + 0
-						while (d) { n += d % 2; d = int(d / 2) }
+						while (d) {
+							n += d % 2
+							d = int(d / 2)
+						}
 					}
 				}
 				return n
 			}
 			function flush(   i) {
-				for (i = 1; i <= naddr; i++)
-					printf "%-16s %-14s %s\n", name, state, addr[i]
+				for (i = 1; i <= naddr; i++) {
+					printf "%-16s %-14s %s\n", \
+					    name, state, addr[i]
+				}
 				naddr = 0
 			}
-			/^[^ \t]/ { flush(); name = $1; sub(/:$/, "", name); state = "UNKNOWN" }
-			$1 == "status:" { state = ($2 == "active") ? "UP" : "DOWN" }
+			/^[^ \t]/ {
+				flush()
+				name = $1
+				sub(/:$/, "", name)
+				state = "UNKNOWN"
+			}
+			$1 == "status:" {
+				state = ($2 == "active") ? "UP" : "DOWN"
+			}
 			$1 == "inet" {
 				mask = ""
-				for (i = 2; i < NF; i++) if ($i == "netmask") mask = $(i + 1)
+				for (i = 2; i < NF; i++) {
+					if ($i == "netmask")
+						mask = $(i + 1)
+				}
 				addr[++naddr] = $2 "/" prefix(mask)
 			}
 			END { flush() }'
@@ -266,28 +302,36 @@ else
 			}
 			/^[^ \t]/ {
 				flush()
-				name = $1; sub(/:$/, "", name); mac = ""; state = "UNKNOWN"
-				flags = $0; sub(/^[^<]*/, "", flags); sub(/>.*/, ">", flags)
+				name = $1
+				sub(/:$/, "", name)
+				mac = ""
+				state = "UNKNOWN"
+				flags = $0
+				sub(/^[^<]*/, "", flags)
+				sub(/>.*/, ">", flags)
 			}
 			$1 == "ether" { mac = $2 }
-			$1 == "status:" { state = ($2 == "active") ? "UP" : "DOWN" }
+			$1 == "status:" {
+				state = ($2 == "active") ? "UP" : "DOWN"
+			}
 			END { flush() }'
 	}
-	alias ipr="netstat -rn -f inet"
+	alias ipr='netstat -rn -f inet'
 fi
 
 # listening ports, and flushing the DNS cache. Prefix ports with sudo to see
 # other users' processes.
-case "$OSTYPE" in
+case $OSTYPE in
 	darwin*)
 		alias \
-			ports="lsof -nP -iTCP -sTCP:LISTEN" \
-			flushdns="sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder"
+			ports='lsof -nP -iTCP -sTCP:LISTEN' \
+			flushdns='sudo dscacheutil -flushcache &&
+			    sudo killall -HUP mDNSResponder'
 		;;
 	*)
-		alias ports="ss -tulpn"
+		alias ports='ss -tulpn'
 		if command -v resolvectl &> /dev/null; then
-			alias flushdns="sudo resolvectl flush-caches"
+			alias flushdns='sudo resolvectl flush-caches'
 		fi
 		;;
 esac
@@ -295,13 +339,18 @@ esac
 # power. `shutdown -h now` rather than `shutdown now`: Linux takes both, but
 # macOS shutdown needs -h, -r or -s and rejects a bare time.
 alias \
-	sr="sudo reboot" \
-	ssn="sudo shutdown -h now"
+	sr='sudo reboot' \
+	ssn='sudo shutdown -h now'
 
 # sudo !! that works from here. `alias x='sudo !!'` can't: history expansion
 # runs on the typed line BEFORE aliases expand, so the alias hands sudo a
 # literal `!!`. Instead read the previous command out of history with fc
 # ("fix command"), and eval it so its quoting and pipes survive intact.
+#
+# The one place this repo uses eval, on purpose: re-running a command line
+# exactly as typed IS evaluating a string. The string is your own previous
+# command, never outside input, and `sudo bash -c` instead would lose your
+# aliases and run every stage of a pipeline as root, not only the first.
 please() {
 	local cmd
 	cmd=$(fc -ln -1 -1)                     # previous history entry
@@ -309,59 +358,60 @@ please() {
 	echo "sudo $cmd" >&2                    # show what's about to run
 	eval "sudo $cmd"
 }
-alias pls="please"
+alias pls='please'
 
 # trailing space: bash also expands an alias in the word after sudo, so
 # `sudo ll` (and `please` after an alias) work.
-alias sudo="sudo "
+alias sudo='sudo '
 
 # python
-alias py="python3"
+alias py='python3'
 
 # clear screen
-alias cls="clear"
+alias cls='clear'
 
 # fastfetch
-alias ff="fastfetch"
+alias ff='fastfetch'
 
 # kitty icat (view images in terminal)
-alias icat="kitty +kitten icat"
+alias icat='kitty +kitten icat'
 
 # ytfzf
 if command -v ytfzf &> /dev/null; then
 	alias \
-		ytrefresh="ytfzf --refresh-inv-instance" \
-		ytclear="ytfzf --history-clear=search && ytfzf --history-clear=watch" \
-		ytvideo="ytfzf --detach --show-thumbnails --async-thumbnails" \
-		ytaudio="ytfzf --detach --audio-only" \
-		ytmusic="ytfzf --detach --audio-only" \
-		ythistory="ytfzf -H"
+		ytrefresh='ytfzf --refresh-inv-instance' \
+		ytclear='ytfzf --history-clear=search &&
+		    ytfzf --history-clear=watch' \
+		ytvideo='ytfzf --detach --show-thumbnails --async-thumbnails' \
+		ytaudio='ytfzf --detach --audio-only' \
+		ytmusic='ytfzf --detach --audio-only' \
+		ythistory='ytfzf -H'
 fi
 
 # yt-dlp
 if command -v yt-dlp &> /dev/null; then
 	alias \
 		ytdlv="yt-dlp -f 'bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]' -N 4 \
-		--keep-video --write-thumbnail --write-subs --write-auto-subs \
-		--embed-subs --embed-thumbnail --embed-metadata --embed-chapters \
-		--embed-info-json --sponsorblock-remove sponsor" \
-		ytdla="yt-dlp --extract-audio --audio-format mp3 --audio-quality 0"
+		    --keep-video --write-thumbnail --write-subs \
+		    --write-auto-subs --embed-subs --embed-thumbnail \
+		    --embed-metadata --embed-chapters --embed-info-json \
+		    --sponsorblock-remove sponsor" \
+		ytdla='yt-dlp -x --audio-format mp3 --audio-quality 0'
 fi
 
 # matrix effect
 if command -v unimatrix &> /dev/null; then
-	alias matrix="unimatrix -s 93 -c magenta"
+	alias matrix='unimatrix -s 93 -c magenta'
 elif command -v cmatrix &> /dev/null; then
-	alias matrix="cmatrix"
+	alias matrix='cmatrix'
 fi
 
 # tty-clock -> tock (rust, btw)
 if command -v tock &> /dev/null; then
-	alias clock="tock -mc -C 5"
+	alias clock='tock -mc -C 5'
 elif command -v tty-clock &> /dev/null; then
-	alias clock="tty-clock"
+	alias clock='tty-clock'
 fi
-
 
 # +---------------------------------------+
 # |            prompt colors              |
@@ -377,27 +427,32 @@ fi
 # actual capability here instead of on the terminal's name. This file is
 # sourced by ~/.bashrc after PS1 is set, so it wins.
 # shellcheck disable=SC2154  # debian_chroot is set by the distro's ~/.bashrc
-if [ -x /usr/bin/tput ] && tput setaf 1 >/dev/null 2>&1; then
+if [[ -x /usr/bin/tput ]] && tput setaf 1 &>/dev/null; then
 	# bold green user@host, bold blue path. for an all-green prompt, change
 	# the 01;34 below to 01;32.
-	PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+	PS1='${debian_chroot:+($debian_chroot)}'
+	PS1+='\[\033[01;32m\]\u@\h\[\033[00m\]:'
+	PS1+='\[\033[01;34m\]\w\[\033[00m\]\$ '
 
-	# ~/.bashrc adds the "user@host: dir" window title for TERM=xterm*, but it
-	# does that BEFORE this file runs, so redefining PS1 above dropped it.
+	# ~/.bashrc adds the "user@host: dir" window title for TERM=xterm*,
+	# but it does that BEFORE this file runs, so redefining PS1 above
+	# dropped it.
 	# xterm-kitty matches xterm*, so put it back.
-	case "$TERM" in
+	case $TERM in
 		xterm*|rxvt*)
-			PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
+			_title="\[\e]0;${debian_chroot:+($debian_chroot)}"
+			PS1="$_title\u@\h: \w\a\]$PS1"
+			unset _title
 			;;
 	esac
 fi
 
 # ESP-IDF: `get_idf` loads it into the current shell (needs Python 3.10+,
 # so put Homebrew's python3 ahead of /usr/bin first). Only where it's installed.
-if [ -f "$HOME/esp/esp-idf/export.sh" ]; then
+if [[ -f $HOME/esp/esp-idf/export.sh ]]; then
 	get_idf() {
-		if [ -x /opt/homebrew/bin/brew ]; then
-			eval "$(/opt/homebrew/bin/brew shellenv bash)"
+		if [[ -x /opt/homebrew/bin/brew ]]; then
+			PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
 		fi
 		# shellcheck source=/dev/null
 		. "$HOME/esp/esp-idf/export.sh"
