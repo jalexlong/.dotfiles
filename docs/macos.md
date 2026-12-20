@@ -61,7 +61,7 @@ at every login anyway.
 | `~/.zprofile` | `macos` | zsh login: runs `~/.profile` in sh emulation |
 | `~/.zshrc` | `macos` | completion, the same aliases and functions, a matching prompt |
 | `~/.profile` | patched | loads `~/.profile.d/*.sh` (same as Linux) |
-| `~/.profile.d/homebrew.sh` | `common` | `brew shellenv`: PATH, `HOMEBREW_PREFIX`, MANPATH |
+| `~/.profile.d/homebrew.sh` | `common` | what `brew shellenv` sets: PATH, `HOMEBREW_PREFIX`, MANPATH |
 
 On Linux `~/.bashrc` is distro-owned and only patched. macOS ships no
 `~/.bashrc`, so on a Mac the repo owns it.
