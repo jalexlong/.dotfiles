@@ -80,3 +80,14 @@ jobs:
       # login -- so these must stay POSIX, not bash.
       - name: POSIX profile scripts
         run: shellcheck -s sh -S style common/.profile.d/*.sh
+
+      # The YSAP style guide's layout rules (https://style.ysap.sh), which
+      # shellcheck does not check: 80 columns, tab indentation, no double
+      # blank lines, no trailing whitespace. Same files as the steps above.
+      - name: Style
+        run: |
+          set -euo pipefail
+          mapfile -t bin < <(grep -rlE '^#!.*\bbash\b' common/.local/bin | sort)
+          scripts/style-check.sh install.sh scripts/*.sh "${bin[@]}" \
+            common/.bash_aliases common/.bash_functions \
+            macos/.bashrc macos/.bash_profile common/.profile.d/*.sh

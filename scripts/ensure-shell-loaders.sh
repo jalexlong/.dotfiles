@@ -7,17 +7,22 @@
 #   ~/.bashrc   -> ~/.bash_aliases, ~/.bash_functions
 #   ~/.profile  -> ~/.profile.d/*.sh
 #   ~/.bashrc   -> guard the cargo PATH prepend (see ensure_cargo_guard)
-# The loader blocks below are single-quoted on purpose: they are written
-# verbatim INTO ~/.bashrc and ~/.profile, so $HOME has to survive as literal
-# text rather than expanding to this machine's home directory at patch time.
+# The loader blocks below are quoted heredocs (<<'EOF') on purpose: they are
+# written verbatim INTO ~/.bashrc and ~/.profile, so $HOME has to survive as
+# literal text rather than expanding to this machine's home directory at
+# patch time.
 # shellcheck disable=SC2016
 
 set -uo pipefail
 
 CARGO_MARKER='# dotfiles: guarded so re-sourcing cannot stack PATH copies'
 
+# ensure_block <file> <marker> < block: append the block on stdin to the
+# file, unless the file already mentions the marker
 ensure_block() {
-	local file=$1 marker=$2 block=$3
+	local file=$1 marker=$2 block
+	IFS= read -r -d '' block
+	block=${block%$'\n'}
 	if [[ ! -f $file ]]; then
 		touch "$file" || return
 	fi
@@ -104,22 +109,25 @@ echo 'checking shell loaders'
 
 failed=false
 
-ensure_block "$HOME/.bashrc" '.bash_aliases' \
-'if [ -f "$HOME/.bash_aliases" ]; then
+ensure_block "$HOME/.bashrc" '.bash_aliases' <<'EOF' || failed=true
+if [ -f "$HOME/.bash_aliases" ]; then
     . "$HOME/.bash_aliases"
-fi' || failed=true
+fi
+EOF
 
-ensure_block "$HOME/.bashrc" '.bash_functions' \
-'if [ -f "$HOME/.bash_functions" ]; then
+ensure_block "$HOME/.bashrc" '.bash_functions' <<'EOF' || failed=true
+if [ -f "$HOME/.bash_functions" ]; then
     . "$HOME/.bash_functions"
-fi' || failed=true
+fi
+EOF
 
-ensure_block "$HOME/.profile" '.profile.d' \
-'if [ -d "$HOME/.profile.d" ]; then
+ensure_block "$HOME/.profile" '.profile.d' <<'EOF' || failed=true
+if [ -d "$HOME/.profile.d" ]; then
     for file in "$HOME"/.profile.d/*.sh; do
         [ -r "$file" ] && . "$file"
     done
-fi' || failed=true
+fi
+EOF
 
 ensure_cargo_guard || failed=true
 

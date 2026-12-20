@@ -19,6 +19,11 @@ shellcheck -s sh   -S style common/.profile.d/*.sh                 # must stay P
 # ~/.local/bin, picked by shebang because the directory is mixed
 shellcheck -x -S style $(grep -rlE '^#!.*\bbash\b' common/.local/bin)
 python3 -m py_compile $(grep -rlE '^#!.*python' common/.local/bin)
+
+# layout rules shellcheck does not check (see Style below)
+scripts/style-check.sh install.sh scripts/*.sh common/.bash_aliases \
+    common/.bash_functions macos/.bashrc macos/.bash_profile \
+    common/.profile.d/*.sh $(grep -rlE '^#!.*\bbash\b' common/.local/bin)
 ```
 
 The last two are selected by shebang rather than by globbing the directory:
@@ -57,8 +62,11 @@ Three deliberate exceptions:
   rather than `eval`ing it. That needs bash 4 or later, the only bash this
   repo supports on a Mac.
 
-shellcheck does not check line length. [style-check](https://github.com/bahamas10/style-check),
-from the guide's author, checks line length, blank lines and indentation.
+shellcheck does not check layout, so `scripts/style-check.sh` does, in CI
+and locally: no line over 80 columns, no double blank lines, no trailing
+whitespace, and indentation by tabs plus an optional 4-space continuation.
+Heredoc bodies are exempt, so text that must keep its own indentation (such
+as the loader blocks `ensure-shell-loaders.sh` writes) goes in a heredoc.
 
 ## Fresh-install test
 
