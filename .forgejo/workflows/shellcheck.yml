@@ -1,0 +1,115 @@
+name: shellcheck
+
+# Forgejo Actions copy of .github/workflows/shellcheck.yml, for ci-runner.
+# Both run until GitHub becomes a push mirror (homelab-infra docs/14 steps
+# 2-3); then the .github copy goes. Keep the two in step until then: only
+# runs-on, the checkout server and the shellcheck source differ.
+
+# `bash -n` only checks syntax. It passed cleanly the whole time
+# `source ~/.local/aliases/*` was silently loading just the first file, and it
+# would pass on `ls --color=always` breaking pipes too. shellcheck catches that
+# class of bug; this runs it so the next one gets caught before it is committed.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # Pinned rather than `apt install shellcheck`, so a job-image bump
+  # cannot change what this workflow enforces. Bumping is a deliberate commit:
+  # change both values together and re-run the checks locally first.
+  #
+  # The SHA256 is the digest GitHub records for the release asset:
+  #   gh api repos/koalaman/shellcheck/releases/tags/<version> \
+  #     --jq '.assets[] | select(.name|test("linux.x86_64.tar.xz$")) | .digest'
+  #
+  # Kept in step with the Brewfile's shellcheck on macOS, so a local run flags
+  # what CI flags (0.12 added SC2337, which 0.10 missed). apt on Ubuntu 24.04
+  # ships 0.9.0, behind both; use the same tarball for an exact local match.
+  SHELLCHECK_VERSION: v0.12.0
+  SHELLCHECK_SHA256: 28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754
+
+  # Runs on ci-runner (homelab-infra docs/14 D3), a CORE VM. git.nullsec.nexus
+  # resolves to forgejo's tailnet address, which CORE cannot reach, so jobs use
+  # forgejo's internal address. The same pattern as blog-runner (docs/12 F3).
+  FORGEJO_INTERNAL: http://192.168.50.13:3000
+
+jobs:
+  shellcheck:
+    runs-on: docker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          github-server-url: ${{ env.FORGEJO_INTERNAL }}
+
+      - name: Install pinned shellcheck
+        run: |
+          set -euo pipefail
+          file="shellcheck-${SHELLCHECK_VERSION}.linux.x86_64.tar.xz"
+          # The forgejo package registry first (docs/14 D4), GitHub as the
+          # fallback until the release mirror has filled the registry. The
+          # pinned SHA256 below checks the file whichever source it came from.
+          registry="${FORGEJO_INTERNAL}/api/packages/sp3ctr/generic/shellcheck/${SHELLCHECK_VERSION}/${file}"
+          github="https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/${file}"
+          if curl -fsSL --max-time 30 -o shellcheck.tar.xz "$registry"; then
+            echo "shellcheck from the forgejo registry"
+          else
+            echo "not in the forgejo registry; using GitHub"
+            curl -fsSL --retry 3 -o shellcheck.tar.xz "$github"
+          fi
+          # Verify before extracting: this downloads and then executes a binary,
+          # so an unverified tarball would be arbitrary code execution in CI.
+          echo "${SHELLCHECK_SHA256}  shellcheck.tar.xz" | sha256sum -c -
+          tar -xJf shellcheck.tar.xz
+          install -m755 "shellcheck-${SHELLCHECK_VERSION}/shellcheck" /usr/local/bin/shellcheck
+          rm -rf shellcheck.tar.xz "shellcheck-${SHELLCHECK_VERSION}"
+          shellcheck --version
+
+      - name: Syntax check
+        run: bash -n install.sh scripts/*.sh
+
+      - name: Installer scripts
+        run: shellcheck -x -S style install.sh scripts/*.sh
+
+      # ~/.local/bin helpers. Selected by shebang, not by globbing the
+      # directory: cellsize is Python, and shellcheck errors out rather than
+      # skipping a file it cannot handle.
+      - name: Local bin scripts
+        run: |
+          set -euo pipefail
+          mapfile -t scripts < <(grep -rlE '^#!.*\bbash\b' common/.local/bin | sort)
+          printf 'linting %s\n' "${scripts[@]}"
+          bash -n "${scripts[@]}"
+          shellcheck -x -S style "${scripts[@]}"
+
+      # The rest of ~/.local/bin is Python, which shellcheck cannot read at all.
+      # py_compile needs nothing installed and catches the syntax errors that
+      # would otherwise only show up as a keybinding that silently does nothing.
+      - name: Local bin python
+        run: |
+          set -euo pipefail
+          mapfile -t py < <(grep -rlE '^#!.*python' common/.local/bin | sort)
+          printf 'compiling %s\n' "${py[@]}"
+          python3 -m py_compile "${py[@]}"
+
+      # These are sourced, not executed, so shellcheck cannot infer the shell.
+      - name: Bash config
+        run: shellcheck -s bash -S style common/.bash_aliases common/.bash_functions macos/.bashrc macos/.bash_profile
+
+      # ~/.profile.d/*.sh is sourced by ~/.profile, which runs under /bin/sh on
+      # login -- so these must stay POSIX, not bash.
+      - name: POSIX profile scripts
+        run: shellcheck -s sh -S style common/.profile.d/*.sh
+
+      # The YSAP style guide's layout rules (https://style.ysap.sh), which
+      # shellcheck does not check: 80 columns, tab indentation, no double
+      # blank lines, no trailing whitespace. Same files as the steps above.
+      - name: Style
+        run: |
+          set -euo pipefail
+          mapfile -t bin < <(grep -rlE '^#!.*\bbash\b' common/.local/bin | sort)
+          scripts/style-check.sh install.sh scripts/*.sh "${bin[@]}" \
+            common/.bash_aliases common/.bash_functions \
+            macos/.bashrc macos/.bash_profile common/.profile.d/*.sh

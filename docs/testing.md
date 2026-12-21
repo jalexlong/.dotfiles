@@ -1,6 +1,6 @@
 # Testing
 
-CI runs the same checks on every push (`.github/workflows/shellcheck.yml`), against a **pinned** shellcheck rather than `apt install shellcheck`, so a GitHub runner-image bump cannot silently change what is enforced. The version and its SHA256 live in the workflow's `env:` block; bumping is a deliberate commit that changes both together.
+CI runs the same checks on every push, against a **pinned** shellcheck rather than `apt install shellcheck`, so a runner-image bump cannot silently change what is enforced. Two copies run for now: `.forgejo/workflows/shellcheck.yml` on the homelab `ci-runner` (Forgejo), and `.github/workflows/shellcheck.yml` on GitHub Actions. The GitHub copy goes once GitHub is only a push mirror; until then, change both together (only `runs-on`, the checkout server and the shellcheck source differ). The version and its SHA256 live in the workflow's `env:` block; bumping is a deliberate commit that changes both together.
 
 The tarball is checksum-verified before it is extracted — the step downloads and then executes a binary, so an unverified download would be arbitrary code execution in CI.
 
