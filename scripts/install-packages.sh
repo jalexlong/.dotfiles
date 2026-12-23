@@ -397,6 +397,8 @@ unpack_kitty() {
 			    || return 1
 		done
 	fi
+	# the custom icon, if the kitty package has one (docs/desktop.md)
+	"$DOTFILES/scripts/post-stow-kitty.sh"
 }
 
 unpack_tealdeer() {

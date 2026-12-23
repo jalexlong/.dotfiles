@@ -59,6 +59,38 @@ cellsize       # reports cell geometry and which fonts seam, in pixels
 Run `cellsize` outside tmux. Inside tmux you measure tmux's grid, not the terminal's, and tmux reports no pixel dimensions.
 
 
+## kitty's icon
+
+kitty's icon here is [whiskers](https://github.com/igrmk/whiskers) (MIT;
+the license is in `kitty.app.png.LICENSE` next to it). To use a different
+one, replace `kitty/.config/kitty/kitty.app.png` with another square PNG
+(256×256 or larger) and update the license file. kitty itself reads it from
+`~/.config/kitty/kitty.app.png` and uses it as its window icon. On Wayland
+that needs a compositor that supports the toplevel-icon protocol.
+
+Launchers, docks and the COSMIC panel read the icon from the desktop entry
+instead, `~/.local/share/applications/kitty.desktop`, which
+`./install.sh popos` writes and which is not tracked here. So the `kitty`
+package has a post-stow hook, `scripts/post-stow-kitty.sh`. `apply_packages`
+runs it every time it applies `kitty`, so it runs for every profile that
+includes kitty, and the installer runs it after it writes or upgrades
+kitty. The hook points the entries' `Icon=` at the custom PNG, or back at
+the icon kitty ships with when there is no custom PNG. To apply it without
+re-running a profile:
+
+```bash
+~/.dotfiles/scripts/post-stow-kitty.sh
+```
+
+Restart kitty, or log out and back in if the panel has cached the old icon.
+The `Super+Shift+T` window (`--class kitty-float`) has an app ID that no
+desktop entry matches, so the panel may show a generic icon for it.
+
+A profile you add later picks this up as long as it applies the `kitty`
+package through `apply_packages`. If you stow `kitty` by hand, run the hook
+yourself.
+
+
 ## Default terminal
 
 Three separate mechanisms decide which terminal opens. Two are user-level and tracked or scripted; one needs root.

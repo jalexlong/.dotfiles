@@ -86,9 +86,14 @@ apply_packages() {
 		exit 1
 	fi
 
+	# scripts/post-stow-<pkg>.sh, where there is one, does what linking
+	# alone cannot, for every profile that applies <pkg>
 	for pkg in "$@"; do
 		echo "applying $pkg"
 		stow_opts "$pkg"
 		stow "${stow_args[@]}" -R "$pkg" || exit
+		if [[ -x $DOTFILES/scripts/post-stow-$pkg.sh ]]; then
+			"$DOTFILES/scripts/post-stow-$pkg.sh" || exit
+		fi
 	done
 }
