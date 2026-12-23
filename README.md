@@ -38,7 +38,7 @@ is missing. On a Mac, read [docs/macos.md](docs/macos.md) first.
 | `common` | bash aliases and functions, git, tmux, Vim, Neovim, SSH, `~/.profile.d`, small scripts in `~/.local/bin` |
 | `kitty` | kitty config, themed to match COSMIC |
 | `cosmic` | COSMIC Terminal settings, shortcuts and window rules |
-| `macos` | the shell startup files that macOS doesn't ship |
+| `macos` | the shell startup files that macOS doesn't ship, and kitty's icon |
 | `local-ai` | Neovim autocomplete and chat through a local Ollama server (no profile; stowed by hand) |
 
 A few everyday commands it adds:
