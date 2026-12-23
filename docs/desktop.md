@@ -62,8 +62,9 @@ Run `cellsize` outside tmux. Inside tmux you measure tmux's grid, not the termin
 ## kitty's icon
 
 kitty's icon here is [whiskers](https://github.com/igrmk/whiskers) (MIT;
-the license is in `kitty.app.png.LICENSE` next to it). To use a different
-one, replace `kitty/.config/kitty/kitty.app.png` with another square PNG
+the license is in `kitty.app.png.LICENSE` next to it). The macos profile
+links the same icon as `kitty.app.icns`; see [macOS](macos.md). To use a
+different one, replace `kitty/.config/kitty/kitty.app.png` with another square PNG
 (256×256 or larger) and update the license file. kitty itself reads it from
 `~/.config/kitty/kitty.app.png` and uses it as its window icon. On Wayland
 that needs a compositor that supports the toplevel-icon protocol.
