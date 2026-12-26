@@ -17,13 +17,13 @@ shellcheck -s bash -S style common/.bash_aliases common/.bash_functions
 shellcheck -s sh   -S style common/.profile.d/*.sh                 # must stay POSIX
 
 # ~/.local/bin, picked by shebang because the directory is mixed
-shellcheck -x -S style $(grep -rlE '^#!.*\bbash\b' common/.local/bin)
+shellcheck -x -S style $(grep -rlE '^#!.*\bbash\b' common/.local/bin android-bridge/.local/bin)
 python3 -m py_compile $(grep -rlE '^#!.*python' common/.local/bin)
 
 # layout rules shellcheck does not check (see Style below)
 scripts/style-check.sh install.sh scripts/*.sh common/.bash_aliases \
     common/.bash_functions macos/.bashrc macos/.bash_profile \
-    common/.profile.d/*.sh $(grep -rlE '^#!.*\bbash\b' common/.local/bin)
+    common/.profile.d/*.sh $(grep -rlE '^#!.*\bbash\b' common/.local/bin android-bridge/.local/bin)
 ```
 
 The last two are selected by shebang rather than by globbing the directory:
