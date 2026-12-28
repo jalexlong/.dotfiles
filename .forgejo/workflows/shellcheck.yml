@@ -31,18 +31,14 @@ env:
   SHELLCHECK_VERSION: v0.12.0
   SHELLCHECK_SHA256: 28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754
 
-  # Runs on ci-runner (homelab-infra docs/14 D3), a CORE VM. git.nullsec.nexus
-  # resolves to forgejo's tailnet address, which CORE cannot reach, so jobs use
-  # forgejo's internal address. The same pattern as blog-runner (docs/12 F3).
-  FORGEJO_INTERNAL: http://192.168.50.13:3000
-
 jobs:
   shellcheck:
     runs-on: docker
     steps:
+      # Runs on ci-runner (homelab-infra docs/14 D3), a CORE VM. ares gives it
+      # forgejo's CORE address for git.nullsec.nexus (homelab-infra docs/28),
+      # so the checkout and the registry use the normal URL.
       - uses: actions/checkout@v4
-        with:
-          github-server-url: ${{ env.FORGEJO_INTERNAL }}
 
       - name: Install pinned shellcheck
         run: |
@@ -51,7 +47,7 @@ jobs:
           # The forgejo package registry first (docs/14 D4), GitHub as the
           # fallback until the release mirror has filled the registry. The
           # pinned SHA256 below checks the file whichever source it came from.
-          registry="${FORGEJO_INTERNAL}/api/packages/sp3ctr/generic/shellcheck/${SHELLCHECK_VERSION}/${file}"
+          registry="${GITHUB_SERVER_URL}/api/packages/sp3ctr/generic/shellcheck/${SHELLCHECK_VERSION}/${file}"
           github="https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/${file}"
           if curl -fsSL --max-time 30 -o shellcheck.tar.xz "$registry"; then
             echo "shellcheck from the forgejo registry"

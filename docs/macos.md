@@ -62,6 +62,7 @@ at every login anyway.
 | `~/.zshrc` | `macos` | completion, the same aliases and functions, a matching prompt |
 | `~/.profile` | patched | loads `~/.profile.d/*.sh` (same as Linux) |
 | `~/.profile.d/homebrew.sh` | `common` | what `brew shellenv` sets: PATH, `HOMEBREW_PREFIX`, MANPATH |
+| `~/.config/kitty/kitty.app.icns` | `macos` | kitty's icon, [whiskers](https://github.com/igrmk/whiskers) (see below) |
 
 On Linux `~/.bashrc` is distro-owned and only patched. macOS ships no
 `~/.bashrc`, so on a Mac the repo owns it.
@@ -71,8 +72,20 @@ from `~/.profile`, which bash's login shell sources directly and zsh's login
 shell sources from `~/.zprofile`. `~/.local/bin` still comes ahead of brew on
 PATH.
 
-Existing real files in those four places are moved to
+Existing real files in those places are moved to
 `~/.dotfiles-backup/<timestamp>/` before linking, not deleted.
+
+### kitty's icon
+
+The macos profile does not install kitty or link its config, but it links
+the whiskers icon to `~/.config/kitty/kitty.app.icns`, so a kitty installed
+by hand uses the same icon as on Linux (the license is in
+`kitty.app.icns.LICENSE` next to it). kitty applies it at startup. The Dock
+keeps its cached icon after kitty quits; to refresh that cache once:
+
+```bash
+rm /var/folders/*/*/*/com.apple.dock.iconcache; killall Dock
+```
 
 ## zsh and the bash files
 
