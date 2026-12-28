@@ -29,7 +29,8 @@ Each top-level directory is a Stow package. Its contents mirror `$HOME`.
 ├── kitty/.config/kitty/          # kitty.conf, cosmic-dark.conf
 ├── cosmic/.config/cosmic/        # CosmicTerm, Shortcuts, WindowRules (folded on purpose)
 ├── macos/                        # .bash_profile .bashrc .zprofile .zshrc
-└── local-ai/.config/nvim/        # in no profile; stowed by hand
+├── local-ai/.config/nvim/        # in no profile; stowed by hand
+└── android-bridge/.local/bin/    # droid; in no profile; stowed by hand
 ```
 
 ## Design
