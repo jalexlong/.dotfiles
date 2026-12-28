@@ -15,6 +15,7 @@ xz-utils
 bash-completion
 gh
 git
+git-delta     # the pager .gitconfig sets
 gnupg
 stow
 tmux
