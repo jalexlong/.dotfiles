@@ -75,7 +75,7 @@ jobs:
       - name: Local bin scripts
         run: |
           set -euo pipefail
-          mapfile -t scripts < <(grep -rlE '^#!.*\bbash\b' common/.local/bin | sort)
+          mapfile -t scripts < <(grep -rlE '^#!.*\bbash\b' common/.local/bin android-bridge/.local/bin | sort)
           printf 'linting %s\n' "${scripts[@]}"
           bash -n "${scripts[@]}"
           shellcheck -x -S style "${scripts[@]}"
@@ -105,7 +105,7 @@ jobs:
       - name: Style
         run: |
           set -euo pipefail
-          mapfile -t bin < <(grep -rlE '^#!.*\bbash\b' common/.local/bin | sort)
+          mapfile -t bin < <(grep -rlE '^#!.*\bbash\b' common/.local/bin android-bridge/.local/bin | sort)
           scripts/style-check.sh install.sh scripts/*.sh "${bin[@]}" \
             common/.bash_aliases common/.bash_functions \
             macos/.bashrc macos/.bash_profile common/.profile.d/*.sh

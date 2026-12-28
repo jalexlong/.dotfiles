@@ -40,6 +40,7 @@ is missing. On a Mac, read [docs/macos.md](docs/macos.md) first.
 | `cosmic` | COSMIC Terminal settings, shortcuts and window rules |
 | `macos` | the shell startup files that macOS doesn't ship, and kitty's icon |
 | `local-ai` | Neovim autocomplete and chat through a local Ollama server (no profile; stowed by hand) |
+| `android-bridge` | `droid`: text, mirror, type on and copy files to an Android phone over USB (no profile; stowed by hand) |
 
 A few everyday commands it adds:
 
@@ -58,6 +59,7 @@ cacheclean     empty ~/.cache, after showing its size and asking
 - [Packages](docs/packages.md): what `./install.sh` installs, from where, and how downloads are checked
 - [Shell startup](docs/shell.md): how `~/.bashrc` and `~/.profile` load this repo, `PATH`, the prompt
 - [Vim and Neovim](docs/editors.md): comment toggle, the LSP setup, `local-ai`
+- [Android phone over USB](docs/android.md): the `android-bridge` package and `droid`
 - [C projects with xmake](docs/c-projects.md)
 - [tmux](docs/tmux.md): moving panes, sessions, layouts
 - [COSMIC and kitty](docs/desktop.md): the `cosmic` package, fonts, default terminal
