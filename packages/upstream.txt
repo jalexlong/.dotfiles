@@ -7,6 +7,7 @@
 neovim          base,popos    0.11      github:neovim/neovim
 tealdeer        base,popos    -         github:tealdeer-rs/tealdeer
 fastfetch       base,popos    -         github:fastfetch-cli/fastfetch
+delta           base,popos    -         github:dandavison/delta
 uv              popos         -         github:astral-sh/uv
 ruff            popos         -         uv-tool
 basedpyright    popos         -         uv-tool
