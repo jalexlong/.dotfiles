@@ -1,0 +1,8 @@
+{
+  "plugins": {
+    "markview.nvim": {
+      "rev": "ea8840695d53e939005e9e8579e63cafd3699b67",
+      "src": "https://github.com/OXY2DEV/markview.nvim"
+    }
+  }
+}

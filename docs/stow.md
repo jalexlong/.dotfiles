@@ -18,7 +18,7 @@ Each top-level directory is a Stow package. Its contents mirror `$HOME`.
 ├── common/                       # every profile
 │   ├── .bash_aliases  .bash_functions  .gitconfig  .tmux.conf  .vimrc
 │   ├── .config/btop/  .config/gh/
-│   ├── .config/nvim/             # init.vim (sources ~/.vimrc), plugin/ide.lua
+│   ├── .config/nvim/             # init.vim (sources ~/.vimrc), plugin/*.lua, nvim-pack-lock.json
 │   ├── .config/tmux/layouts/     # tlayout layouts
 │   ├── .profile.d/*.sh           # POSIX, sourced by ~/.profile
 │   ├── .ssh/config  .ssh/config.d/10-github.conf
