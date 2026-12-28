@@ -66,14 +66,15 @@ else
 	fi
 fi
 
-# vi/vim/nvim
+# vi/vim/nvim. snvim and svim use sudoedit like sv below, with that
+# editor named, so it runs as you with your config rather than root's.
 if command -v nvim &> /dev/null; then
 	alias \
-		snvim='sudo nvim'
+		snvim='SUDO_EDITOR=nvim sudo -e'
 elif command -v vim &> /dev/null; then
 	alias \
 		vi='vim' \
-		svim='sudo vim'
+		svim='SUDO_EDITOR=vim sudo -e'
 fi
 
 # v opens whatever $EDITOR is. Single quotes, like the quick-config aliases
