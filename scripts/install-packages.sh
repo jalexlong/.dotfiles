@@ -334,6 +334,7 @@ managed_path() {
 		uv) echo "$BIN/uv" ;;
 		shellcheck) echo "$BIN/shellcheck" ;;
 		xmake) echo "$BIN/xmake" ;;
+		delta) echo "$BIN/delta" ;;
 		*) echo '' ;;
 	esac
 }
@@ -343,6 +344,15 @@ command_of() {
 		neovim) echo nvim ;;
 		tealdeer) echo tldr ;;
 		*) echo "$1" ;;
+	esac
+}
+
+# apt_name <tool>: its apt package, for tools apt installs where it can
+apt_name() {
+	case $1 in
+		fastfetch) echo fastfetch ;;
+		delta) echo git-delta ;;
+		*) echo '' ;;
 	esac
 }
 
@@ -362,6 +372,13 @@ asset_re() {
 		fastfetch:x86_64) echo '^fastfetch-linux-amd64\.deb$' ;;
 		fastfetch:aarch64) echo '^fastfetch-linux-aarch64\.deb$' ;;
 		nerd-font:*) echo '^JetBrainsMono\.tar\.xz$' ;;
+		# musl: a static build for any glibc (arm64 has gnu only)
+		delta:x86_64)
+			echo "^delta-$v-x86_64-unknown-linux-musl\\.tar\\.gz\$"
+			;;
+		delta:aarch64)
+			echo "^delta-$v-aarch64-unknown-linux-gnu\\.tar\\.gz\$"
+			;;
 		*) echo '' ;;
 	esac
 }
@@ -419,6 +436,13 @@ unpack_uv() {
 
 unpack_xmake() {
 	install -D -m 755 "$1" "$BIN/xmake"
+}
+
+unpack_delta() {
+	local d
+	tar -xzf "$1" -C "$TMP" || return 1
+	d=$(first_dir 'delta-*') || return 1
+	install -D -m 755 "$d/delta" "$BIN/delta"
 }
 
 unpack_fastfetch() {
@@ -559,7 +583,7 @@ present() {
 }
 
 install_one() {
-	local tool=$1 min=$2 source=$3 uv
+	local tool=$1 min=$2 source=$3 uv pkg
 	if [[ $source == uv-tool ]]; then
 		uv=$(uv_bin)
 		if [[ -z $uv ]]; then
@@ -591,11 +615,13 @@ install_one() {
 		install_shellcheck
 		return
 	fi
-	# fastfetch: apt first where the distro has it (Debian trixie does,
-	# Ubuntu 24.04 not)
-	if [[ $tool == fastfetch ]] && command -v apt-get >/dev/null \
-	    && [[ $(apt_candidate fastfetch) =~ ^[0-9] ]]; then
-		run "${SUDO[@]}" apt-get install "${apt_opts[@]}" fastfetch
+	# apt first where the distro has it: fastfetch (Debian trixie does,
+	# Ubuntu 24.04 not) and delta (Ubuntu 24.04 does, 22.04 and Debian 12
+	# not)
+	pkg=$(apt_name "$tool")
+	if [[ -n $pkg ]] && command -v apt-get >/dev/null \
+	    && [[ $(apt_candidate "$pkg") =~ ^[0-9] ]]; then
+		run "${SUDO[@]}" apt-get install "${apt_opts[@]}" "$pkg"
 		return
 	fi
 	install_github "$tool" "${source#github:}"

@@ -51,6 +51,7 @@ Some tools have no usable apt version:
 | kitty | apt's 0.32 has no blur on COSMIC (needs 0.46) | `~/.local/kitty.app`, plus desktop entries |
 | shellcheck | apt's 0.9 passes code CI rejects | `~/.local/bin`, pinned to CI's version |
 | fastfetch | not in Ubuntu 24.04 (apt is used where the distro has it) | the GitHub `.deb`, installed with apt |
+| delta | not in Ubuntu 22.04 or Debian 12 (apt is used where the distro has it) | `~/.local/bin/delta` |
 | xmake | apt's 2.8 is too old | `~/.local/bin/xmake` (the portable cosmocc build) |
 | tealdeer (`tldr`) | old in apt | `~/.local/bin/tldr` |
 | JetBrains Mono Nerd Font | not packaged | `~/.local/share/fonts/JetBrainsMonoNerd` |

@@ -37,6 +37,7 @@ brew "shellcheck"        # lints this repo, as .github/workflows/shellcheck.yml 
 
 # git, network, keys
 brew "gh"
+brew "git-delta"         # the pager .gitconfig sets
 brew "gnupg"
 brew "wget"
 brew "tailscale"

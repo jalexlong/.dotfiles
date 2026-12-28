@@ -15,6 +15,17 @@
 [merge]
 	# conflict markers also show the original text (the merge base)
 	conflictStyle = zdiff3
+[core]
+	# delta pages diff, log -p and show; git shows nothing if delta is
+	# missing. Two files outside a repo: git diff --no-index a b
+	pager = delta
+[interactive]
+	# add -p shows delta's colours but keeps git's own line layout
+	diffFilter = delta --color-only
+[delta]
+	navigate = true     # n / N jump between files
+	side-by-side = true
+	line-numbers = true
 [credential]
 	helper = cache --timeout=3600
 # gh by name, not by path: `gh auth setup-git` writes an absolute path, and
