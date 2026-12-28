@@ -76,12 +76,18 @@ elif command -v vim &> /dev/null; then
 		svim='sudo vim'
 fi
 
-# v and sv open whatever $EDITOR is. Single quotes, like the quick-config
-# aliases below: $EDITOR expands when the alias runs, so a later change to
-# it is followed, and an empty EDITOR falls back to vi.
+# v opens whatever $EDITOR is. Single quotes, like the quick-config aliases
+# below: $EDITOR expands when the alias runs, so a later change to it is
+# followed, and an empty EDITOR falls back to vi.
+#
+# sv edits a root-owned file with sudoedit rather than `sudo $EDITOR`: the
+# editor runs as you on a temporary copy, so it loads your config, not
+# root's, and sudo writes the file back when you quit. It picks
+# $SUDO_EDITOR, then $VISUAL, then $EDITOR. It takes files, not
+# directories, and refuses symlinks.
 alias \
 	v='${EDITOR:-vi}' \
-	sv='sudo ${EDITOR:-vi}'
+	sv='sudo -e'
 
 # accidental input of extra vim :q - aka rage quit
 if command -v cowsay &> /dev/null; then
