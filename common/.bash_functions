@@ -341,6 +341,72 @@ mkcd() {
 	mkdir -p "$1" && cd "$1" || return 1
 }
 
+# --- sudo editing: sv, snvim, svim -------------------------------------------
+# Edit files as root without running the editor as root. Each file goes to:
+#   - the editor, no sudo, if you can write it already (or create it)
+#   - sudoedit (sudo -e) otherwise: the editor runs as you on a temporary
+#     copy, so it loads your config, and sudo writes it back when you quit
+# sudoedit takes no directories or editor options, and refuses a file in a
+# directory you can write (it could be swapped for a link mid-edit). With
+# any of those, or no file at all, everything falls back to
+# `sudo <editor>`, which runs as root with root's config, and says so.
+_sudo_edit() {
+	# usage: _sudo_edit <caller> <editor command> [file...]
+	local caller=$1 editor=$2
+	shift 2
+	local -a cmd mine=() theirs=()
+	local f dir root=false
+	read -ra cmd <<< "$editor"
+	(($#)) || root=true
+	for f; do
+		if [[ $f == */* ]]; then
+			dir=${f%/*}
+			dir=${dir:-/}
+		else
+			dir=.
+		fi
+		if [[ $f == [-+]* || -d $f ]]; then
+			root=true
+		elif [[ -w $f || ( ! -e $f && -w $dir ) ]]; then
+			mine+=("$f")
+		elif [[ -w $dir ]]; then
+			root=true
+		else
+			theirs+=("$f")
+		fi
+	done
+
+	if $root; then
+		_msg 2 '[!]' '1;33' \
+		    "$caller: running ${cmd[0]} as root, with root's config"
+		sudo "${cmd[@]}" "$@"
+		return
+	fi
+	if ((${#mine[@]})); then
+		"${cmd[@]}" "${mine[@]}" || return
+	fi
+	if ((${#theirs[@]})); then
+		SUDO_EDITOR=$editor sudo -e "${theirs[@]}"
+	fi
+}
+
+# Defined as aliases before; clear those so a reload can define these.
+unalias sv snvim svim 2> /dev/null
+
+sv() {
+	_sudo_edit sv "${EDITOR:-vi}" "$@"
+}
+
+if command -v nvim &> /dev/null; then
+	snvim() {
+		_sudo_edit snvim nvim "$@"
+	}
+elif command -v vim &> /dev/null; then
+	svim() {
+		_sudo_edit svim vim "$@"
+	}
+fi
+
 # extract any standard archive filetype
 extract() {
 	if (($# < 1)); then
