@@ -76,6 +76,13 @@ elif command -v vim &> /dev/null; then
 		svim='sudo vim'
 fi
 
+# v and sv open whatever $EDITOR is. Single quotes, like the quick-config
+# aliases below: $EDITOR expands when the alias runs, so a later change to
+# it is followed, and an empty EDITOR falls back to vi.
+alias \
+	v='${EDITOR:-vi}' \
+	sv='sudo ${EDITOR:-vi}'
+
 # accidental input of extra vim :q - aka rage quit
 if command -v cowsay &> /dev/null; then
 	_rage_quit() {
