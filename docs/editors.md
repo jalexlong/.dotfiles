@@ -31,9 +31,11 @@ To add or change a language, edit the table at the top of that section of
 Completion as you type, errors inline, go-to-definition, rename, quick fixes
 and format on save, through language servers. It uses only what Neovim has
 built in (0.11 or newer: `vim.lsp.config`, `vim.lsp.completion`,
-`vim.diagnostic`), so there is **no plugin manager and no plugins** to update.
-That is deliberate: a plugin-free config stays easy to follow
-([history](history.md#plugin-heavy-neovim-setups)). LazyVim and Mason were considered and skipped: LazyVim replaces the
+`vim.diagnostic`), so it needs **no plugins**. That is deliberate: a config
+built on Neovim's own features stays easy to follow
+([history](history.md#plugin-heavy-neovim-setups)). The one plugin in this
+config is [markview](#markdown-preview-pluginmarkviewlua), added through
+Neovim's built-in `vim.pack`, so there is still no plugin manager to install. LazyVim and Mason were considered and skipped: LazyVim replaces the
 config with its own, and Mason installs a second copy of every tool.
 
 Each language's tools come from that language's own installer, so the
@@ -134,3 +136,24 @@ To remove it from a machine:
 ```bash
 stow -v -D -d "$HOME/.dotfiles" -t "$HOME" local-ai
 ```
+
+### Markdown preview: `plugin/markview.lua`
+
+[markview.nvim](https://github.com/OXY2DEV/markview.nvim) draws Markdown in the
+buffer: headings, tables, checkboxes, code blocks. Insert mode and the
+cursor line show the raw text.
+
+- Comes in through `vim.pack` (Neovim 0.12 or newer; older Neovim skips the
+  file). The first start clones it into
+  `~/.local/share/nvim/site/pack/core/opt/`.
+- `nvim-pack-lock.json` pins the commit, so every machine gets the same
+  version. `:lua vim.pack.update()` shows the new commits; `:w` in that
+  buffer accepts them and rewrites the lockfile. Commit the lockfile.
+- Uses the `markdown` and `markdown_inline` Treesitter parsers that Neovim
+  ships with, so nvim-treesitter is not needed.
+
+| Command | Does |
+|---|---|
+| `:Markview` | toggle rendering everywhere |
+| `:Markview toggle` | toggle rendering in this buffer |
+| `:Markview splitToggle` | raw text with a rendered preview beside it |
