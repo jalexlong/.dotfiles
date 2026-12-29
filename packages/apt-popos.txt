@@ -10,3 +10,9 @@ fontconfig      # fc-cache, for the Nerd Font
 clangd-19
 clang-format-19
 clang-tidy-19
+
+# Ledger Nano S Plus as an OpenPGP card (docs/security-key.md). libccid is
+# named because pcscd only recommends it, and --no-recommends would drop it.
+scdaemon
+pcscd
+libccid
