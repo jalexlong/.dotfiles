@@ -63,6 +63,7 @@ cacheclean     empty ~/.cache, after showing its size and asking
 - [C projects with xmake](docs/c-projects.md)
 - [tmux](docs/tmux.md): moving panes, sessions, layouts
 - [COSMIC and kitty](docs/desktop.md): the `cosmic` package, fonts, default terminal
+- [Security key](docs/security-key.md): the Ledger Nano S Plus as an OpenPGP card
 - [macOS](docs/macos.md)
 - [Testing](docs/testing.md): shellcheck, CI and the fresh-install container test
 - [History](docs/history.md): how things used to be, and why they changed

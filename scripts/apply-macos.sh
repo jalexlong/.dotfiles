@@ -279,6 +279,10 @@ echo
 set_login_shell "$login_shell" || exit
 
 echo
+# setup-ledger-openpgp.sh is Linux only; on a Mac it says so and skips
+"$DOTFILES/scripts/setup-ledger-openpgp.sh" || exit
+
+echo
 echo 'macos profile applied (common macos)'
 if $backed_up; then
 	echo "previous startup files are in $BACKUP_DIR"

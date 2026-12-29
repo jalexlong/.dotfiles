@@ -38,6 +38,9 @@ apply_packages common kitty cosmic
 if $packages; then
 	echo
 	"$DOTFILES/scripts/install-packages.sh" popos "${pkg_args[@]}" || exit
+	echo
+	# Ledger Nano S Plus as an OpenPGP card (docs/security-key.md)
+	"$DOTFILES/scripts/setup-ledger-openpgp.sh" || exit
 fi
 
 kitty="$HOME/.local/kitty.app/bin/kitty"
