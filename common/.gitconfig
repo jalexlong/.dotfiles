@@ -3,6 +3,15 @@
 [user]
 	email = jalexlong@proton.me
 	name = J. Alex Long
+# Repos with a Forgejo remote commit as sp3ctr (docs/identity.md). The match
+# is on any remote, so a repo with Forgejo and GitHub remotes is sp3ctr.
+# hasconfig needs git 2.36 or later.
+[includeIf "hasconfig:remote.*.url:git@git.nullsec.nexus:*/**"]
+	path = ~/.gitconfig-sp3ctr
+[includeIf "hasconfig:remote.*.url:ssh://git@git.nullsec.nexus/**"]
+	path = ~/.gitconfig-sp3ctr
+[includeIf "hasconfig:remote.*.url:https://git.nullsec.nexus/**"]
+	path = ~/.gitconfig-sp3ctr
 [pull]
 	# never make a merge commit or prompt on a divergent pull; same rule as pullall
 	ff = only

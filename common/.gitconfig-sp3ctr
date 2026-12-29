@@ -1,0 +1,7 @@
+# The sp3ctr identity. ~/.gitconfig includes this file for each repo that has
+# a remote on git.nullsec.nexus (Forgejo). Other repos keep the [user] there.
+# The address is Forgejo's noreply address (NO_REPLY_ADDRESS on CT 112), so
+# Forgejo links the commits to the sp3ctr account and no real mailbox is shown.
+[user]
+	name = sp3ctr
+	email = sp3ctr@noreply.nullsec.nexus
