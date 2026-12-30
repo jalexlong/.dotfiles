@@ -66,6 +66,13 @@ else
 	fi
 fi
 
+# Replaces the stock ~/.bashrc `l='ls -CF'`, which this file overrides by
+# loading later. Bash expands `ls` again, so with eza that became `eza -CF`,
+# and eza has no -C. No grid flag at all: GNU ls and eza both default to a
+# grid on a tty, and eza's -G is GNU ls's --no-group. --classify=auto, never a
+# bare -F: eza's -F takes an optional value, the same trap as --icons above.
+alias l='ls --classify=auto'
+
 # vi/vim/nvim. sv, snvim and svim are functions in ~/.bash_functions.
 if ! command -v nvim &> /dev/null && command -v vim &> /dev/null; then
 	alias vi='vim'
